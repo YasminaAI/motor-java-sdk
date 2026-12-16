@@ -15,6 +15,8 @@ import com.yasminaai.api.errors.BadRequestError;
 import com.yasminaai.api.errors.UnauthorizedError;
 import com.yasminaai.api.resources.otps.requests.PostIssueOtpRequest;
 import com.yasminaai.api.resources.otps.requests.PostQuoteOtpRequest;
+import com.yasminaai.api.types.BadRequestErrorBody;
+import com.yasminaai.api.types.UnauthorizedErrorBody;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import okhttp3.Call;
@@ -36,7 +38,7 @@ public class AsyncRawOtPsClient {
     }
 
     /**
-     * This endpoint sends a one-time password (OTP) to the provided email and phone number for quote verification. It should be called before creating a quote request.
+     * Sends a quote verification OTP to the provided email and phone number. The OTP remains valid for 8 hours and can be reused for multiple quote requests during that period. Requesting a new quote OTP invalidates the previous one.
      */
     public CompletableFuture<YasminaaiApiHttpResponse<Void>> requestOtpForQuoteVerification(
             PostQuoteOtpRequest request) {
@@ -44,7 +46,7 @@ public class AsyncRawOtPsClient {
     }
 
     /**
-     * This endpoint sends a one-time password (OTP) to the provided email and phone number for quote verification. It should be called before creating a quote request.
+     * Sends a quote verification OTP to the provided email and phone number. The OTP remains valid for 8 hours and can be reused for multiple quote requests during that period. Requesting a new quote OTP invalidates the previous one.
      */
     public CompletableFuture<YasminaaiApiHttpResponse<Void>> requestOtpForQuoteVerification(
             PostQuoteOtpRequest request, RequestOptions requestOptions) {
@@ -88,12 +90,14 @@ public class AsyncRawOtPsClient {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, BadRequestErrorBody.class),
                                         response));
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                         }
@@ -118,14 +122,14 @@ public class AsyncRawOtPsClient {
     }
 
     /**
-     * This endpoint sends a one-time password (OTP). It should be called before issuing a policy.
+     * Sends a separate policy issuance OTP. This OTP is valid for 15 minutes and must be submitted to POST /policies before it expires. The 8-hour quote OTP validity does not apply to policy issuance.
      */
     public CompletableFuture<YasminaaiApiHttpResponse<Void>> requestOtpForIssuingPolicy(PostIssueOtpRequest request) {
         return requestOtpForIssuingPolicy(request, null);
     }
 
     /**
-     * This endpoint sends a one-time password (OTP). It should be called before issuing a policy.
+     * Sends a separate policy issuance OTP. This OTP is valid for 15 minutes and must be submitted to POST /policies before it expires. The 8-hour quote OTP validity does not apply to policy issuance.
      */
     public CompletableFuture<YasminaaiApiHttpResponse<Void>> requestOtpForIssuingPolicy(
             PostIssueOtpRequest request, RequestOptions requestOptions) {
@@ -169,12 +173,14 @@ public class AsyncRawOtPsClient {
                         switch (response.code()) {
                             case 400:
                                 future.completeExceptionally(new BadRequestError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, BadRequestErrorBody.class),
                                         response));
                                 return;
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                         }

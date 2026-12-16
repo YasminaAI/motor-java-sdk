@@ -31,6 +31,8 @@ public final class PostIssueOtpRequest {
 
     private final String quotePriceId;
 
+    private final String iban;
+
     private final Map<String, Object> additionalProperties;
 
     private PostIssueOtpRequest(
@@ -40,6 +42,7 @@ public final class PostIssueOtpRequest {
             int quoteRequestId,
             String quoteReferenceId,
             String quotePriceId,
+            String iban,
             Map<String, Object> additionalProperties) {
         this.email = email;
         this.phone = phone;
@@ -47,6 +50,7 @@ public final class PostIssueOtpRequest {
         this.quoteRequestId = quoteRequestId;
         this.quoteReferenceId = quoteReferenceId;
         this.quotePriceId = quotePriceId;
+        this.iban = iban;
         this.additionalProperties = additionalProperties;
     }
 
@@ -98,6 +102,14 @@ public final class PostIssueOtpRequest {
         return quotePriceId;
     }
 
+    /**
+     * @return The customer's Saudi IBAN: SA followed by 22 alphanumeric characters, no spaces. It must be a valid Saudi IBAN (correct check digits), so made-up values are rejected. It is sent to the insurance provider with the payment OTP request and used to transfer claim settlements and refunds to the customer; the account is never charged.
+     */
+    @JsonProperty("iban")
+    public String getIban() {
+        return iban;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -115,13 +127,20 @@ public final class PostIssueOtpRequest {
                 && ownerId.equals(other.ownerId)
                 && quoteRequestId == other.quoteRequestId
                 && quoteReferenceId.equals(other.quoteReferenceId)
-                && quotePriceId.equals(other.quotePriceId);
+                && quotePriceId.equals(other.quotePriceId)
+                && iban.equals(other.iban);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.email, this.phone, this.ownerId, this.quoteRequestId, this.quoteReferenceId, this.quotePriceId);
+                this.email,
+                this.phone,
+                this.ownerId,
+                this.quoteRequestId,
+                this.quoteReferenceId,
+                this.quotePriceId,
+                this.iban);
     }
 
     @java.lang.Override
@@ -174,7 +193,14 @@ public final class PostIssueOtpRequest {
         /**
          * <p>Unique identifier for the quote price ID that exists inside a quote item (coming from POST /quote-requests)</p>
          */
-        _FinalStage quotePriceId(@NotNull String quotePriceId);
+        IbanStage quotePriceId(@NotNull String quotePriceId);
+    }
+
+    public interface IbanStage {
+        /**
+         * <p>The customer's Saudi IBAN: SA followed by 22 alphanumeric characters, no spaces. It must be a valid Saudi IBAN (correct check digits), so made-up values are rejected. It is sent to the insurance provider with the payment OTP request and used to transfer claim settlements and refunds to the customer; the account is never charged.</p>
+         */
+        _FinalStage iban(@NotNull String iban);
     }
 
     public interface _FinalStage {
@@ -193,6 +219,7 @@ public final class PostIssueOtpRequest {
                     QuoteRequestIdStage,
                     QuoteReferenceIdStage,
                     QuotePriceIdStage,
+                    IbanStage,
                     _FinalStage {
         private String email;
 
@@ -205,6 +232,8 @@ public final class PostIssueOtpRequest {
         private String quoteReferenceId;
 
         private String quotePriceId;
+
+        private String iban;
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -219,6 +248,7 @@ public final class PostIssueOtpRequest {
             quoteRequestId(other.getQuoteRequestId());
             quoteReferenceId(other.getQuoteReferenceId());
             quotePriceId(other.getQuotePriceId());
+            iban(other.getIban());
             return this;
         }
 
@@ -289,15 +319,27 @@ public final class PostIssueOtpRequest {
          */
         @java.lang.Override
         @JsonSetter("quote_price_id")
-        public _FinalStage quotePriceId(@NotNull String quotePriceId) {
+        public IbanStage quotePriceId(@NotNull String quotePriceId) {
             this.quotePriceId = Objects.requireNonNull(quotePriceId, "quotePriceId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The customer's Saudi IBAN: SA followed by 22 alphanumeric characters, no spaces. It must be a valid Saudi IBAN (correct check digits), so made-up values are rejected. It is sent to the insurance provider with the payment OTP request and used to transfer claim settlements and refunds to the customer; the account is never charged.</p>
+         * <p>The customer's Saudi IBAN: SA followed by 22 alphanumeric characters, no spaces. It must be a valid Saudi IBAN (correct check digits), so made-up values are rejected. It is sent to the insurance provider with the payment OTP request and used to transfer claim settlements and refunds to the customer; the account is never charged.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("iban")
+        public _FinalStage iban(@NotNull String iban) {
+            this.iban = Objects.requireNonNull(iban, "iban must not be null");
             return this;
         }
 
         @java.lang.Override
         public PostIssueOtpRequest build() {
             return new PostIssueOtpRequest(
-                    email, phone, ownerId, quoteRequestId, quoteReferenceId, quotePriceId, additionalProperties);
+                    email, phone, ownerId, quoteRequestId, quoteReferenceId, quotePriceId, iban, additionalProperties);
         }
 
         @java.lang.Override

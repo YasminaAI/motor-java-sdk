@@ -8,10 +8,13 @@ import com.yasminaai.api.core.RequestOptions;
 import com.yasminaai.api.resources.quotes.requests.DeleteQuoteRequestsIdRequest;
 import com.yasminaai.api.resources.quotes.requests.GetQuoteRequestsIdRequest;
 import com.yasminaai.api.resources.quotes.requests.GetQuoteRequestsRequest;
+import com.yasminaai.api.resources.quotes.requests.PostQuoteRequestsIdAttachmentsRequest;
 import com.yasminaai.api.resources.quotes.requests.PostQuoteRequestsRequest;
 import com.yasminaai.api.resources.quotes.types.DeleteQuoteRequestsIdResponse;
+import com.yasminaai.api.resources.quotes.types.PostQuoteRequestsIdAttachmentsResponse;
 import com.yasminaai.api.types.PaginatedQuoteResponse;
 import com.yasminaai.api.types.QuoteResponse;
+import java.io.File;
 
 public class QuotesClient {
     protected final ClientOptions clientOptions;
@@ -93,5 +96,38 @@ public class QuotesClient {
      */
     public QuoteResponse requestQuotes(PostQuoteRequestsRequest request, RequestOptions requestOptions) {
         return this.rawClient.requestQuotes(request, requestOptions).body();
+    }
+
+    /**
+     * Uploads the five vehicle photos required for comprehensive cover and registers them with the insurance provider against the selected quote. Call it before requesting the payment OTP: the provider downloads and checks every image during this call, so a photo it cannot read is rejected while the customer can still retake it, rather than after they have paid. All five are required together — a partial set is rejected. The provider keeps the first set of photos it accepts for a vehicle, so a later upload for the same vehicle still returns 200 with <code>already_registered: true</code> and leaves the registered photos as they are. The quote_price_id must belong to a comprehensive quote. In the embedded flow, photos stored with Store vehicle photos for an embed session are registered by the embed itself; you do not call this endpoint.
+     */
+    public PostQuoteRequestsIdAttachmentsResponse uploadVehiclePhotos(
+            int id,
+            File front,
+            File back,
+            File right,
+            File left,
+            File chassis,
+            PostQuoteRequestsIdAttachmentsRequest request) {
+        return this.rawClient
+                .uploadVehiclePhotos(id, front, back, right, left, chassis, request)
+                .body();
+    }
+
+    /**
+     * Uploads the five vehicle photos required for comprehensive cover and registers them with the insurance provider against the selected quote. Call it before requesting the payment OTP: the provider downloads and checks every image during this call, so a photo it cannot read is rejected while the customer can still retake it, rather than after they have paid. All five are required together — a partial set is rejected. The provider keeps the first set of photos it accepts for a vehicle, so a later upload for the same vehicle still returns 200 with <code>already_registered: true</code> and leaves the registered photos as they are. The quote_price_id must belong to a comprehensive quote. In the embedded flow, photos stored with Store vehicle photos for an embed session are registered by the embed itself; you do not call this endpoint.
+     */
+    public PostQuoteRequestsIdAttachmentsResponse uploadVehiclePhotos(
+            int id,
+            File front,
+            File back,
+            File right,
+            File left,
+            File chassis,
+            PostQuoteRequestsIdAttachmentsRequest request,
+            RequestOptions requestOptions) {
+        return this.rawClient
+                .uploadVehiclePhotos(id, front, back, right, left, chassis, request, requestOptions)
+                .body();
     }
 }

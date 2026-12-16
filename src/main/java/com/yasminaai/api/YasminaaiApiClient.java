@@ -5,15 +5,21 @@ package com.yasminaai.api;
 
 import com.yasminaai.api.core.ClientOptions;
 import com.yasminaai.api.core.Suppliers;
+import com.yasminaai.api.resources.embedsessions.EmbedSessionsClient;
 import com.yasminaai.api.resources.otps.OtPsClient;
 import com.yasminaai.api.resources.policies.PoliciesClient;
 import com.yasminaai.api.resources.quotes.QuotesClient;
+import com.yasminaai.api.resources.vehiclelookups.VehicleLookupsClient;
 import java.util.function.Supplier;
 
 public class YasminaaiApiClient {
     protected final ClientOptions clientOptions;
 
+    protected final Supplier<VehicleLookupsClient> vehicleLookupsClient;
+
     protected final Supplier<QuotesClient> quotesClient;
+
+    protected final Supplier<EmbedSessionsClient> embedSessionsClient;
 
     protected final Supplier<PoliciesClient> policiesClient;
 
@@ -21,13 +27,23 @@ public class YasminaaiApiClient {
 
     public YasminaaiApiClient(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
+        this.vehicleLookupsClient = Suppliers.memoize(() -> new VehicleLookupsClient(clientOptions));
         this.quotesClient = Suppliers.memoize(() -> new QuotesClient(clientOptions));
+        this.embedSessionsClient = Suppliers.memoize(() -> new EmbedSessionsClient(clientOptions));
         this.policiesClient = Suppliers.memoize(() -> new PoliciesClient(clientOptions));
         this.otPsClient = Suppliers.memoize(() -> new OtPsClient(clientOptions));
     }
 
+    public VehicleLookupsClient vehicleLookups() {
+        return this.vehicleLookupsClient.get();
+    }
+
     public QuotesClient quotes() {
         return this.quotesClient.get();
+    }
+
+    public EmbedSessionsClient embedSessions() {
+        return this.embedSessionsClient.get();
     }
 
     public PoliciesClient policies() {

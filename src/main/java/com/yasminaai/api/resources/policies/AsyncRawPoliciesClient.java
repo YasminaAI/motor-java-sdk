@@ -4,7 +4,6 @@
 package com.yasminaai.api.resources.policies;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.yasminaai.api.core.ClientOptions;
 import com.yasminaai.api.core.MediaTypes;
 import com.yasminaai.api.core.ObjectMappers;
@@ -20,8 +19,8 @@ import com.yasminaai.api.resources.policies.requests.GetPoliciesRequest;
 import com.yasminaai.api.resources.policies.requests.PostPoliciesRequest;
 import com.yasminaai.api.types.PaginatedPolicyResponse;
 import com.yasminaai.api.types.Policy;
+import com.yasminaai.api.types.UnauthorizedErrorBody;
 import java.io.IOException;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -235,7 +234,9 @@ public class AsyncRawPoliciesClient {
                     try {
                         if (response.code() == 401) {
                             future.completeExceptionally(new UnauthorizedError(
-                                    ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response));
+                                    ObjectMappers.JSON_MAPPER.readValue(
+                                            responseBodyString, UnauthorizedErrorBody.class),
+                                    response));
                             return;
                         }
                     } catch (JsonProcessingException ignored) {
@@ -311,13 +312,13 @@ public class AsyncRawPoliciesClient {
                         switch (response.code()) {
                             case 401:
                                 future.completeExceptionally(new UnauthorizedError(
-                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        ObjectMappers.JSON_MAPPER.readValue(
+                                                responseBodyString, UnauthorizedErrorBody.class),
                                         response));
                                 return;
                             case 422:
                                 future.completeExceptionally(new UnprocessableEntityError(
-                                        ObjectMappers.JSON_MAPPER.readValue(
-                                                responseBodyString, new TypeReference<Map<String, Object>>() {}),
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
                                         response));
                                 return;
                         }

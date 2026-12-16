@@ -4,7 +4,6 @@
 package com.yasminaai.api.resources.policies;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.yasminaai.api.core.ClientOptions;
 import com.yasminaai.api.core.MediaTypes;
 import com.yasminaai.api.core.ObjectMappers;
@@ -20,8 +19,8 @@ import com.yasminaai.api.resources.policies.requests.GetPoliciesRequest;
 import com.yasminaai.api.resources.policies.requests.PostPoliciesRequest;
 import com.yasminaai.api.types.PaginatedPolicyResponse;
 import com.yasminaai.api.types.Policy;
+import com.yasminaai.api.types.UnauthorizedErrorBody;
 import java.io.IOException;
-import java.util.Map;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
@@ -210,7 +209,8 @@ public class RawPoliciesClient {
             try {
                 if (response.code() == 401) {
                     throw new UnauthorizedError(
-                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UnauthorizedErrorBody.class),
+                            response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -271,12 +271,11 @@ public class RawPoliciesClient {
                 switch (response.code()) {
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UnauthorizedErrorBody.class),
+                                response);
                     case 422:
                         throw new UnprocessableEntityError(
-                                ObjectMappers.JSON_MAPPER.readValue(
-                                        responseBodyString, new TypeReference<Map<String, Object>>() {}),
-                                response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error

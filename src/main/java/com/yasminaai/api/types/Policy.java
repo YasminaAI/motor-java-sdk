@@ -26,127 +26,210 @@ import java.util.Optional;
 public final class Policy {
     private final Optional<Integer> id;
 
-    private final Optional<Map<String, Object>> metaData;
+    private final Optional<Integer> status;
 
-    private final Optional<String> startDate;
+    private final Optional<Double> price;
 
-    private final Optional<Integer> providerPolicyId;
+    private final Optional<Integer> productId;
+
+    private final Optional<String> providerPolicyId;
 
     private final Optional<String> providerPolicy;
 
-    private final Optional<Integer> orderStatus;
+    private final Optional<String> policyUrl;
 
-    private final Optional<Integer> approvalStatus;
+    private final Optional<String> invoiceUrl;
 
-    private final Optional<String> endDate;
+    private final Optional<String> paymentLink;
 
-    private final Optional<Boolean> isClaimed;
+    private final Optional<String> redirectUrl;
 
-    private final Optional<String> createdAt;
+    private final Optional<String> startDate;
+
+    private final Optional<String> expirationDate;
+
+    private final Optional<OffsetDateTime> createdAt;
+
+    private final Optional<OffsetDateTime> purchasedAt;
 
     private final Optional<OffsetDateTime> uploadedAt;
 
-    private final Optional<String> updatedAt;
-
-    private final Optional<String> clientId;
-
-    private final Optional<String> canceledAt;
-
-    private final Optional<String> invoice;
-
-    private final Optional<String> cancellationDocument;
+    private final Optional<PolicyMetaData> metaData;
 
     private final Map<String, Object> additionalProperties;
 
     private Policy(
             Optional<Integer> id,
-            Optional<Map<String, Object>> metaData,
-            Optional<String> startDate,
-            Optional<Integer> providerPolicyId,
+            Optional<Integer> status,
+            Optional<Double> price,
+            Optional<Integer> productId,
+            Optional<String> providerPolicyId,
             Optional<String> providerPolicy,
-            Optional<Integer> orderStatus,
-            Optional<Integer> approvalStatus,
-            Optional<String> endDate,
-            Optional<Boolean> isClaimed,
-            Optional<String> createdAt,
+            Optional<String> policyUrl,
+            Optional<String> invoiceUrl,
+            Optional<String> paymentLink,
+            Optional<String> redirectUrl,
+            Optional<String> startDate,
+            Optional<String> expirationDate,
+            Optional<OffsetDateTime> createdAt,
+            Optional<OffsetDateTime> purchasedAt,
             Optional<OffsetDateTime> uploadedAt,
-            Optional<String> updatedAt,
-            Optional<String> clientId,
-            Optional<String> canceledAt,
-            Optional<String> invoice,
-            Optional<String> cancellationDocument,
+            Optional<PolicyMetaData> metaData,
             Map<String, Object> additionalProperties) {
         this.id = id;
-        this.metaData = metaData;
-        this.startDate = startDate;
+        this.status = status;
+        this.price = price;
+        this.productId = productId;
         this.providerPolicyId = providerPolicyId;
         this.providerPolicy = providerPolicy;
-        this.orderStatus = orderStatus;
-        this.approvalStatus = approvalStatus;
-        this.endDate = endDate;
-        this.isClaimed = isClaimed;
+        this.policyUrl = policyUrl;
+        this.invoiceUrl = invoiceUrl;
+        this.paymentLink = paymentLink;
+        this.redirectUrl = redirectUrl;
+        this.startDate = startDate;
+        this.expirationDate = expirationDate;
         this.createdAt = createdAt;
+        this.purchasedAt = purchasedAt;
         this.uploadedAt = uploadedAt;
-        this.updatedAt = updatedAt;
-        this.clientId = clientId;
-        this.canceledAt = canceledAt;
-        this.invoice = invoice;
-        this.cancellationDocument = cancellationDocument;
+        this.metaData = metaData;
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return The Yasmina policy id. Quote it in support requests.
+     */
     @JsonProperty("id")
     public Optional<Integer> getId() {
         return id;
     }
 
-    @JsonProperty("meta_data")
-    public Optional<Map<String, Object>> getMetaData() {
-        return metaData;
+    /**
+     * @return 0 awaiting payment, 1 issued, 2 cancelled. It becomes 1 once payment has cleared and the insurer has issued the policy.
+     */
+    @JsonProperty("status")
+    public Optional<Integer> getStatus() {
+        return status;
     }
 
+    /**
+     * @return What the customer paid, in SAR, including VAT.
+     */
+    @JsonProperty("price")
+    public Optional<Double> getPrice() {
+        return price;
+    }
+
+    /**
+     * @return Always 6 for comprehensive motor.
+     */
+    @JsonProperty("product_id")
+    public Optional<Integer> getProductId() {
+        return productId;
+    }
+
+    /**
+     * @return The insurer's own policy number, set when the policy is issued. Treat it as free text: insurers use their own formats, and many are not numeric.
+     */
+    @JsonIgnore
+    public Optional<String> getProviderPolicyId() {
+        if (providerPolicyId == null) {
+            return Optional.empty();
+        }
+        return providerPolicyId;
+    }
+
+    /**
+     * @return Storage key of the policy document. Use policy_url to download it.
+     */
+    @JsonIgnore
+    public Optional<String> getProviderPolicy() {
+        if (providerPolicy == null) {
+            return Optional.empty();
+        }
+        return providerPolicy;
+    }
+
+    /**
+     * @return Link to the policy document. Download the file rather than storing the link, and do not hardcode the host.
+     */
+    @JsonIgnore
+    public Optional<String> getPolicyUrl() {
+        if (policyUrl == null) {
+            return Optional.empty();
+        }
+        return policyUrl;
+    }
+
+    /**
+     * @return Link to the invoice, on the same terms as policy_url.
+     */
+    @JsonIgnore
+    public Optional<String> getInvoiceUrl() {
+        if (invoiceUrl == null) {
+            return Optional.empty();
+        }
+        return invoiceUrl;
+    }
+
+    /**
+     * @return Where the customer pays. Already used by the time the policy is issued.
+     */
+    @JsonIgnore
+    public Optional<String> getPaymentLink() {
+        if (paymentLink == null) {
+            return Optional.empty();
+        }
+        return paymentLink;
+    }
+
+    /**
+     * @return Where the customer is sent after paying, if you supplied one.
+     */
+    @JsonIgnore
+    public Optional<String> getRedirectUrl() {
+        if (redirectUrl == null) {
+            return Optional.empty();
+        }
+        return redirectUrl;
+    }
+
+    /**
+     * @return First day of cover.
+     */
     @JsonProperty("start_date")
     public Optional<String> getStartDate() {
         return startDate;
     }
 
-    @JsonProperty("provider_policy_id")
-    public Optional<Integer> getProviderPolicyId() {
-        return providerPolicyId;
+    /**
+     * @return Last day of cover.
+     */
+    @JsonProperty("expiration_date")
+    public Optional<String> getExpirationDate() {
+        return expirationDate;
     }
 
-    @JsonProperty("provider_policy")
-    public Optional<String> getProviderPolicy() {
-        return providerPolicy;
-    }
-
-    @JsonProperty("order_status")
-    public Optional<Integer> getOrderStatus() {
-        return orderStatus;
-    }
-
-    @JsonProperty("approval_status")
-    public Optional<Integer> getApprovalStatus() {
-        return approvalStatus;
-    }
-
-    @JsonProperty("end_date")
-    public Optional<String> getEndDate() {
-        return endDate;
-    }
-
-    @JsonProperty("is_claimed")
-    public Optional<Boolean> getIsClaimed() {
-        return isClaimed;
-    }
-
+    /**
+     * @return When the policy was created, before payment.
+     */
     @JsonProperty("created_at")
-    public Optional<String> getCreatedAt() {
+    public Optional<OffsetDateTime> getCreatedAt() {
         return createdAt;
     }
 
     /**
-     * @return Timestamp when the provider policy document was attached. For issued motor policies this is the closest available issue/purchase timestamp.
+     * @return When payment cleared. Null until the customer has paid.
+     */
+    @JsonIgnore
+    public Optional<OffsetDateTime> getPurchasedAt() {
+        if (purchasedAt == null) {
+            return Optional.empty();
+        }
+        return purchasedAt;
+    }
+
+    /**
+     * @return When the policy document was attached. For issued policies this is the closest available issue timestamp.
      */
     @JsonIgnore
     public Optional<OffsetDateTime> getUploadedAt() {
@@ -156,44 +239,60 @@ public final class Policy {
         return uploadedAt;
     }
 
-    @JsonProperty("updated_at")
-    public Optional<String> getUpdatedAt() {
-        return updatedAt;
+    /**
+     * @return The details the policy was issued on.
+     */
+    @JsonProperty("meta_data")
+    public Optional<PolicyMetaData> getMetaData() {
+        return metaData;
     }
 
-    @JsonProperty("client_id")
-    public Optional<String> getClientId() {
-        return clientId;
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("provider_policy_id")
+    private Optional<String> _getProviderPolicyId() {
+        return providerPolicyId;
     }
 
-    @JsonIgnore
-    public Optional<String> getCanceledAt() {
-        if (canceledAt == null) {
-            return Optional.empty();
-        }
-        return canceledAt;
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("provider_policy")
+    private Optional<String> _getProviderPolicy() {
+        return providerPolicy;
     }
 
-    @JsonProperty("invoice")
-    public Optional<String> getInvoice() {
-        return invoice;
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("policy_url")
+    private Optional<String> _getPolicyUrl() {
+        return policyUrl;
     }
 
-    @JsonProperty("cancellation_document")
-    public Optional<String> getCancellationDocument() {
-        return cancellationDocument;
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("invoice_url")
+    private Optional<String> _getInvoiceUrl() {
+        return invoiceUrl;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("payment_link")
+    private Optional<String> _getPaymentLink() {
+        return paymentLink;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("redirect_url")
+    private Optional<String> _getRedirectUrl() {
+        return redirectUrl;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("purchased_at")
+    private Optional<OffsetDateTime> _getPurchasedAt() {
+        return purchasedAt;
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("uploaded_at")
     private Optional<OffsetDateTime> _getUploadedAt() {
         return uploadedAt;
-    }
-
-    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
-    @JsonProperty("canceled_at")
-    private Optional<String> _getCanceledAt() {
-        return canceledAt;
     }
 
     @java.lang.Override
@@ -209,42 +308,42 @@ public final class Policy {
 
     private boolean equalTo(Policy other) {
         return id.equals(other.id)
-                && metaData.equals(other.metaData)
-                && startDate.equals(other.startDate)
+                && status.equals(other.status)
+                && price.equals(other.price)
+                && productId.equals(other.productId)
                 && providerPolicyId.equals(other.providerPolicyId)
                 && providerPolicy.equals(other.providerPolicy)
-                && orderStatus.equals(other.orderStatus)
-                && approvalStatus.equals(other.approvalStatus)
-                && endDate.equals(other.endDate)
-                && isClaimed.equals(other.isClaimed)
+                && policyUrl.equals(other.policyUrl)
+                && invoiceUrl.equals(other.invoiceUrl)
+                && paymentLink.equals(other.paymentLink)
+                && redirectUrl.equals(other.redirectUrl)
+                && startDate.equals(other.startDate)
+                && expirationDate.equals(other.expirationDate)
                 && createdAt.equals(other.createdAt)
+                && purchasedAt.equals(other.purchasedAt)
                 && uploadedAt.equals(other.uploadedAt)
-                && updatedAt.equals(other.updatedAt)
-                && clientId.equals(other.clientId)
-                && canceledAt.equals(other.canceledAt)
-                && invoice.equals(other.invoice)
-                && cancellationDocument.equals(other.cancellationDocument);
+                && metaData.equals(other.metaData);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
                 this.id,
-                this.metaData,
-                this.startDate,
+                this.status,
+                this.price,
+                this.productId,
                 this.providerPolicyId,
                 this.providerPolicy,
-                this.orderStatus,
-                this.approvalStatus,
-                this.endDate,
-                this.isClaimed,
+                this.policyUrl,
+                this.invoiceUrl,
+                this.paymentLink,
+                this.redirectUrl,
+                this.startDate,
+                this.expirationDate,
                 this.createdAt,
+                this.purchasedAt,
                 this.uploadedAt,
-                this.updatedAt,
-                this.clientId,
-                this.canceledAt,
-                this.invoice,
-                this.cancellationDocument);
+                this.metaData);
     }
 
     @java.lang.Override
@@ -260,35 +359,35 @@ public final class Policy {
     public static final class Builder {
         private Optional<Integer> id = Optional.empty();
 
-        private Optional<Map<String, Object>> metaData = Optional.empty();
+        private Optional<Integer> status = Optional.empty();
 
-        private Optional<String> startDate = Optional.empty();
+        private Optional<Double> price = Optional.empty();
 
-        private Optional<Integer> providerPolicyId = Optional.empty();
+        private Optional<Integer> productId = Optional.empty();
+
+        private Optional<String> providerPolicyId = Optional.empty();
 
         private Optional<String> providerPolicy = Optional.empty();
 
-        private Optional<Integer> orderStatus = Optional.empty();
+        private Optional<String> policyUrl = Optional.empty();
 
-        private Optional<Integer> approvalStatus = Optional.empty();
+        private Optional<String> invoiceUrl = Optional.empty();
 
-        private Optional<String> endDate = Optional.empty();
+        private Optional<String> paymentLink = Optional.empty();
 
-        private Optional<Boolean> isClaimed = Optional.empty();
+        private Optional<String> redirectUrl = Optional.empty();
 
-        private Optional<String> createdAt = Optional.empty();
+        private Optional<String> startDate = Optional.empty();
+
+        private Optional<String> expirationDate = Optional.empty();
+
+        private Optional<OffsetDateTime> createdAt = Optional.empty();
+
+        private Optional<OffsetDateTime> purchasedAt = Optional.empty();
 
         private Optional<OffsetDateTime> uploadedAt = Optional.empty();
 
-        private Optional<String> updatedAt = Optional.empty();
-
-        private Optional<String> clientId = Optional.empty();
-
-        private Optional<String> canceledAt = Optional.empty();
-
-        private Optional<String> invoice = Optional.empty();
-
-        private Optional<String> cancellationDocument = Optional.empty();
+        private Optional<PolicyMetaData> metaData = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -297,24 +396,27 @@ public final class Policy {
 
         public Builder from(Policy other) {
             id(other.getId());
-            metaData(other.getMetaData());
-            startDate(other.getStartDate());
+            status(other.getStatus());
+            price(other.getPrice());
+            productId(other.getProductId());
             providerPolicyId(other.getProviderPolicyId());
             providerPolicy(other.getProviderPolicy());
-            orderStatus(other.getOrderStatus());
-            approvalStatus(other.getApprovalStatus());
-            endDate(other.getEndDate());
-            isClaimed(other.getIsClaimed());
+            policyUrl(other.getPolicyUrl());
+            invoiceUrl(other.getInvoiceUrl());
+            paymentLink(other.getPaymentLink());
+            redirectUrl(other.getRedirectUrl());
+            startDate(other.getStartDate());
+            expirationDate(other.getExpirationDate());
             createdAt(other.getCreatedAt());
+            purchasedAt(other.getPurchasedAt());
             uploadedAt(other.getUploadedAt());
-            updatedAt(other.getUpdatedAt());
-            clientId(other.getClientId());
-            canceledAt(other.getCanceledAt());
-            invoice(other.getInvoice());
-            cancellationDocument(other.getCancellationDocument());
+            metaData(other.getMetaData());
             return this;
         }
 
+        /**
+         * <p>The Yasmina policy id. Quote it in support requests.</p>
+         */
         @JsonSetter(value = "id", nulls = Nulls.SKIP)
         public Builder id(Optional<Integer> id) {
             this.id = id;
@@ -326,39 +428,76 @@ public final class Policy {
             return this;
         }
 
-        @JsonSetter(value = "meta_data", nulls = Nulls.SKIP)
-        public Builder metaData(Optional<Map<String, Object>> metaData) {
-            this.metaData = metaData;
+        /**
+         * <p>0 awaiting payment, 1 issued, 2 cancelled. It becomes 1 once payment has cleared and the insurer has issued the policy.</p>
+         */
+        @JsonSetter(value = "status", nulls = Nulls.SKIP)
+        public Builder status(Optional<Integer> status) {
+            this.status = status;
             return this;
         }
 
-        public Builder metaData(Map<String, Object> metaData) {
-            this.metaData = Optional.ofNullable(metaData);
+        public Builder status(Integer status) {
+            this.status = Optional.ofNullable(status);
             return this;
         }
 
-        @JsonSetter(value = "start_date", nulls = Nulls.SKIP)
-        public Builder startDate(Optional<String> startDate) {
-            this.startDate = startDate;
+        /**
+         * <p>What the customer paid, in SAR, including VAT.</p>
+         */
+        @JsonSetter(value = "price", nulls = Nulls.SKIP)
+        public Builder price(Optional<Double> price) {
+            this.price = price;
             return this;
         }
 
-        public Builder startDate(String startDate) {
-            this.startDate = Optional.ofNullable(startDate);
+        public Builder price(Double price) {
+            this.price = Optional.ofNullable(price);
             return this;
         }
 
+        /**
+         * <p>Always 6 for comprehensive motor.</p>
+         */
+        @JsonSetter(value = "product_id", nulls = Nulls.SKIP)
+        public Builder productId(Optional<Integer> productId) {
+            this.productId = productId;
+            return this;
+        }
+
+        public Builder productId(Integer productId) {
+            this.productId = Optional.ofNullable(productId);
+            return this;
+        }
+
+        /**
+         * <p>The insurer's own policy number, set when the policy is issued. Treat it as free text: insurers use their own formats, and many are not numeric.</p>
+         */
         @JsonSetter(value = "provider_policy_id", nulls = Nulls.SKIP)
-        public Builder providerPolicyId(Optional<Integer> providerPolicyId) {
+        public Builder providerPolicyId(Optional<String> providerPolicyId) {
             this.providerPolicyId = providerPolicyId;
             return this;
         }
 
-        public Builder providerPolicyId(Integer providerPolicyId) {
+        public Builder providerPolicyId(String providerPolicyId) {
             this.providerPolicyId = Optional.ofNullable(providerPolicyId);
             return this;
         }
 
+        public Builder providerPolicyId(Nullable<String> providerPolicyId) {
+            if (providerPolicyId.isNull()) {
+                this.providerPolicyId = null;
+            } else if (providerPolicyId.isEmpty()) {
+                this.providerPolicyId = Optional.empty();
+            } else {
+                this.providerPolicyId = Optional.of(providerPolicyId.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Storage key of the policy document. Use policy_url to download it.</p>
+         */
         @JsonSetter(value = "provider_policy", nulls = Nulls.SKIP)
         public Builder providerPolicy(Optional<String> providerPolicy) {
             this.providerPolicy = providerPolicy;
@@ -370,63 +509,186 @@ public final class Policy {
             return this;
         }
 
-        @JsonSetter(value = "order_status", nulls = Nulls.SKIP)
-        public Builder orderStatus(Optional<Integer> orderStatus) {
-            this.orderStatus = orderStatus;
+        public Builder providerPolicy(Nullable<String> providerPolicy) {
+            if (providerPolicy.isNull()) {
+                this.providerPolicy = null;
+            } else if (providerPolicy.isEmpty()) {
+                this.providerPolicy = Optional.empty();
+            } else {
+                this.providerPolicy = Optional.of(providerPolicy.get());
+            }
             return this;
         }
 
-        public Builder orderStatus(Integer orderStatus) {
-            this.orderStatus = Optional.ofNullable(orderStatus);
+        /**
+         * <p>Link to the policy document. Download the file rather than storing the link, and do not hardcode the host.</p>
+         */
+        @JsonSetter(value = "policy_url", nulls = Nulls.SKIP)
+        public Builder policyUrl(Optional<String> policyUrl) {
+            this.policyUrl = policyUrl;
             return this;
         }
 
-        @JsonSetter(value = "approval_status", nulls = Nulls.SKIP)
-        public Builder approvalStatus(Optional<Integer> approvalStatus) {
-            this.approvalStatus = approvalStatus;
+        public Builder policyUrl(String policyUrl) {
+            this.policyUrl = Optional.ofNullable(policyUrl);
             return this;
         }
 
-        public Builder approvalStatus(Integer approvalStatus) {
-            this.approvalStatus = Optional.ofNullable(approvalStatus);
+        public Builder policyUrl(Nullable<String> policyUrl) {
+            if (policyUrl.isNull()) {
+                this.policyUrl = null;
+            } else if (policyUrl.isEmpty()) {
+                this.policyUrl = Optional.empty();
+            } else {
+                this.policyUrl = Optional.of(policyUrl.get());
+            }
             return this;
         }
 
-        @JsonSetter(value = "end_date", nulls = Nulls.SKIP)
-        public Builder endDate(Optional<String> endDate) {
-            this.endDate = endDate;
+        /**
+         * <p>Link to the invoice, on the same terms as policy_url.</p>
+         */
+        @JsonSetter(value = "invoice_url", nulls = Nulls.SKIP)
+        public Builder invoiceUrl(Optional<String> invoiceUrl) {
+            this.invoiceUrl = invoiceUrl;
             return this;
         }
 
-        public Builder endDate(String endDate) {
-            this.endDate = Optional.ofNullable(endDate);
+        public Builder invoiceUrl(String invoiceUrl) {
+            this.invoiceUrl = Optional.ofNullable(invoiceUrl);
             return this;
         }
 
-        @JsonSetter(value = "is_claimed", nulls = Nulls.SKIP)
-        public Builder isClaimed(Optional<Boolean> isClaimed) {
-            this.isClaimed = isClaimed;
+        public Builder invoiceUrl(Nullable<String> invoiceUrl) {
+            if (invoiceUrl.isNull()) {
+                this.invoiceUrl = null;
+            } else if (invoiceUrl.isEmpty()) {
+                this.invoiceUrl = Optional.empty();
+            } else {
+                this.invoiceUrl = Optional.of(invoiceUrl.get());
+            }
             return this;
         }
 
-        public Builder isClaimed(Boolean isClaimed) {
-            this.isClaimed = Optional.ofNullable(isClaimed);
+        /**
+         * <p>Where the customer pays. Already used by the time the policy is issued.</p>
+         */
+        @JsonSetter(value = "payment_link", nulls = Nulls.SKIP)
+        public Builder paymentLink(Optional<String> paymentLink) {
+            this.paymentLink = paymentLink;
             return this;
         }
 
+        public Builder paymentLink(String paymentLink) {
+            this.paymentLink = Optional.ofNullable(paymentLink);
+            return this;
+        }
+
+        public Builder paymentLink(Nullable<String> paymentLink) {
+            if (paymentLink.isNull()) {
+                this.paymentLink = null;
+            } else if (paymentLink.isEmpty()) {
+                this.paymentLink = Optional.empty();
+            } else {
+                this.paymentLink = Optional.of(paymentLink.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Where the customer is sent after paying, if you supplied one.</p>
+         */
+        @JsonSetter(value = "redirect_url", nulls = Nulls.SKIP)
+        public Builder redirectUrl(Optional<String> redirectUrl) {
+            this.redirectUrl = redirectUrl;
+            return this;
+        }
+
+        public Builder redirectUrl(String redirectUrl) {
+            this.redirectUrl = Optional.ofNullable(redirectUrl);
+            return this;
+        }
+
+        public Builder redirectUrl(Nullable<String> redirectUrl) {
+            if (redirectUrl.isNull()) {
+                this.redirectUrl = null;
+            } else if (redirectUrl.isEmpty()) {
+                this.redirectUrl = Optional.empty();
+            } else {
+                this.redirectUrl = Optional.of(redirectUrl.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>First day of cover.</p>
+         */
+        @JsonSetter(value = "start_date", nulls = Nulls.SKIP)
+        public Builder startDate(Optional<String> startDate) {
+            this.startDate = startDate;
+            return this;
+        }
+
+        public Builder startDate(String startDate) {
+            this.startDate = Optional.ofNullable(startDate);
+            return this;
+        }
+
+        /**
+         * <p>Last day of cover.</p>
+         */
+        @JsonSetter(value = "expiration_date", nulls = Nulls.SKIP)
+        public Builder expirationDate(Optional<String> expirationDate) {
+            this.expirationDate = expirationDate;
+            return this;
+        }
+
+        public Builder expirationDate(String expirationDate) {
+            this.expirationDate = Optional.ofNullable(expirationDate);
+            return this;
+        }
+
+        /**
+         * <p>When the policy was created, before payment.</p>
+         */
         @JsonSetter(value = "created_at", nulls = Nulls.SKIP)
-        public Builder createdAt(Optional<String> createdAt) {
+        public Builder createdAt(Optional<OffsetDateTime> createdAt) {
             this.createdAt = createdAt;
             return this;
         }
 
-        public Builder createdAt(String createdAt) {
+        public Builder createdAt(OffsetDateTime createdAt) {
             this.createdAt = Optional.ofNullable(createdAt);
             return this;
         }
 
         /**
-         * <p>Timestamp when the provider policy document was attached. For issued motor policies this is the closest available issue/purchase timestamp.</p>
+         * <p>When payment cleared. Null until the customer has paid.</p>
+         */
+        @JsonSetter(value = "purchased_at", nulls = Nulls.SKIP)
+        public Builder purchasedAt(Optional<OffsetDateTime> purchasedAt) {
+            this.purchasedAt = purchasedAt;
+            return this;
+        }
+
+        public Builder purchasedAt(OffsetDateTime purchasedAt) {
+            this.purchasedAt = Optional.ofNullable(purchasedAt);
+            return this;
+        }
+
+        public Builder purchasedAt(Nullable<OffsetDateTime> purchasedAt) {
+            if (purchasedAt.isNull()) {
+                this.purchasedAt = null;
+            } else if (purchasedAt.isEmpty()) {
+                this.purchasedAt = Optional.empty();
+            } else {
+                this.purchasedAt = Optional.of(purchasedAt.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>When the policy document was attached. For issued policies this is the closest available issue timestamp.</p>
          */
         @JsonSetter(value = "uploaded_at", nulls = Nulls.SKIP)
         public Builder uploadedAt(Optional<OffsetDateTime> uploadedAt) {
@@ -450,90 +712,38 @@ public final class Policy {
             return this;
         }
 
-        @JsonSetter(value = "updated_at", nulls = Nulls.SKIP)
-        public Builder updatedAt(Optional<String> updatedAt) {
-            this.updatedAt = updatedAt;
+        /**
+         * <p>The details the policy was issued on.</p>
+         */
+        @JsonSetter(value = "meta_data", nulls = Nulls.SKIP)
+        public Builder metaData(Optional<PolicyMetaData> metaData) {
+            this.metaData = metaData;
             return this;
         }
 
-        public Builder updatedAt(String updatedAt) {
-            this.updatedAt = Optional.ofNullable(updatedAt);
-            return this;
-        }
-
-        @JsonSetter(value = "client_id", nulls = Nulls.SKIP)
-        public Builder clientId(Optional<String> clientId) {
-            this.clientId = clientId;
-            return this;
-        }
-
-        public Builder clientId(String clientId) {
-            this.clientId = Optional.ofNullable(clientId);
-            return this;
-        }
-
-        @JsonSetter(value = "canceled_at", nulls = Nulls.SKIP)
-        public Builder canceledAt(Optional<String> canceledAt) {
-            this.canceledAt = canceledAt;
-            return this;
-        }
-
-        public Builder canceledAt(String canceledAt) {
-            this.canceledAt = Optional.ofNullable(canceledAt);
-            return this;
-        }
-
-        public Builder canceledAt(Nullable<String> canceledAt) {
-            if (canceledAt.isNull()) {
-                this.canceledAt = null;
-            } else if (canceledAt.isEmpty()) {
-                this.canceledAt = Optional.empty();
-            } else {
-                this.canceledAt = Optional.of(canceledAt.get());
-            }
-            return this;
-        }
-
-        @JsonSetter(value = "invoice", nulls = Nulls.SKIP)
-        public Builder invoice(Optional<String> invoice) {
-            this.invoice = invoice;
-            return this;
-        }
-
-        public Builder invoice(String invoice) {
-            this.invoice = Optional.ofNullable(invoice);
-            return this;
-        }
-
-        @JsonSetter(value = "cancellation_document", nulls = Nulls.SKIP)
-        public Builder cancellationDocument(Optional<String> cancellationDocument) {
-            this.cancellationDocument = cancellationDocument;
-            return this;
-        }
-
-        public Builder cancellationDocument(String cancellationDocument) {
-            this.cancellationDocument = Optional.ofNullable(cancellationDocument);
+        public Builder metaData(PolicyMetaData metaData) {
+            this.metaData = Optional.ofNullable(metaData);
             return this;
         }
 
         public Policy build() {
             return new Policy(
                     id,
-                    metaData,
-                    startDate,
+                    status,
+                    price,
+                    productId,
                     providerPolicyId,
                     providerPolicy,
-                    orderStatus,
-                    approvalStatus,
-                    endDate,
-                    isClaimed,
+                    policyUrl,
+                    invoiceUrl,
+                    paymentLink,
+                    redirectUrl,
+                    startDate,
+                    expirationDate,
                     createdAt,
+                    purchasedAt,
                     uploadedAt,
-                    updatedAt,
-                    clientId,
-                    canceledAt,
-                    invoice,
-                    cancellationDocument,
+                    metaData,
                     additionalProperties);
         }
 

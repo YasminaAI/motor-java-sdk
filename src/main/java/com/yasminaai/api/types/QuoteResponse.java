@@ -5,12 +5,15 @@ package com.yasminaai.api.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.yasminaai.api.core.Nullable;
+import com.yasminaai.api.core.NullableNonemptyFilter;
 import com.yasminaai.api.core.ObjectMappers;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -22,7 +25,19 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = QuoteResponse.Builder.class)
 public final class QuoteResponse {
-    private final Optional<Integer> ownerId;
+    private final Optional<Integer> id;
+
+    private final Optional<List<CompanyQuote>> quotes;
+
+    private final Optional<String> clientId;
+
+    private final Optional<QuoteResponseAttachments> attachments;
+
+    private final Optional<OffsetDateTime> createdAt;
+
+    private final Optional<OffsetDateTime> updatedAt;
+
+    private final Optional<String> ownerId;
 
     private final Optional<String> phone;
 
@@ -31,6 +46,12 @@ public final class QuoteResponse {
     private final Optional<Integer> carSequenceNumber;
 
     private final Optional<String> customNumber;
+
+    private final Optional<Integer> makerCode;
+
+    private final Optional<Integer> modelCode;
+
+    private final Optional<Integer> bodyTypeCode;
 
     private final Optional<Boolean> isOwnershipTransfer;
 
@@ -42,58 +63,115 @@ public final class QuoteResponse {
 
     private final Optional<List<QuoteResponseDriversItem>> drivers;
 
-    private final Optional<List<QuoteResponseQuotesItem>> quotes;
+    private final Optional<String> email;
 
-    private final Optional<String> clientId;
-
-    private final Optional<OffsetDateTime> updatedAt;
-
-    private final Optional<OffsetDateTime> createdAt;
-
-    private final Optional<Integer> id;
+    private final Optional<String> currentCarOwnerId;
 
     private final Map<String, Object> additionalProperties;
 
     private QuoteResponse(
-            Optional<Integer> ownerId,
+            Optional<Integer> id,
+            Optional<List<CompanyQuote>> quotes,
+            Optional<String> clientId,
+            Optional<QuoteResponseAttachments> attachments,
+            Optional<OffsetDateTime> createdAt,
+            Optional<OffsetDateTime> updatedAt,
+            Optional<String> ownerId,
             Optional<String> phone,
             Optional<String> birthdate,
             Optional<Integer> carSequenceNumber,
             Optional<String> customNumber,
+            Optional<Integer> makerCode,
+            Optional<Integer> modelCode,
+            Optional<Integer> bodyTypeCode,
             Optional<Boolean> isOwnershipTransfer,
             Optional<Double> carEstimatedCost,
             Optional<Integer> carModelYear,
             Optional<String> startDate,
             Optional<List<QuoteResponseDriversItem>> drivers,
-            Optional<List<QuoteResponseQuotesItem>> quotes,
-            Optional<String> clientId,
-            Optional<OffsetDateTime> updatedAt,
-            Optional<OffsetDateTime> createdAt,
-            Optional<Integer> id,
+            Optional<String> email,
+            Optional<String> currentCarOwnerId,
             Map<String, Object> additionalProperties) {
+        this.id = id;
+        this.quotes = quotes;
+        this.clientId = clientId;
+        this.attachments = attachments;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
         this.ownerId = ownerId;
         this.phone = phone;
         this.birthdate = birthdate;
         this.carSequenceNumber = carSequenceNumber;
         this.customNumber = customNumber;
+        this.makerCode = makerCode;
+        this.modelCode = modelCode;
+        this.bodyTypeCode = bodyTypeCode;
         this.isOwnershipTransfer = isOwnershipTransfer;
         this.carEstimatedCost = carEstimatedCost;
         this.carModelYear = carModelYear;
         this.startDate = startDate;
         this.drivers = drivers;
-        this.quotes = quotes;
-        this.clientId = clientId;
-        this.updatedAt = updatedAt;
-        this.createdAt = createdAt;
-        this.id = id;
+        this.email = email;
+        this.currentCarOwnerId = currentCarOwnerId;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The owner’s national ID or Iqama ID
+     * @return Yasmina's identifier for this quote request. Send it as <code>quote_request_id</code> when issuing a policy, and use it with the Show Quote and Delete Quote APIs.
+     */
+    @JsonProperty("id")
+    public Optional<Integer> getId() {
+        return id;
+    }
+
+    /**
+     * @return One entry per offer returned by the insurance providers. Empty when no provider priced this vehicle and driver combination.
+     */
+    @JsonProperty("quotes")
+    public Optional<List<CompanyQuote>> getQuotes() {
+        return quotes;
+    }
+
+    /**
+     * @return Your client identifier. The same value on every quote request you create.
+     */
+    @JsonProperty("client_id")
+    public Optional<String> getClientId() {
+        return clientId;
+    }
+
+    /**
+     * @return The five vehicle photos once uploaded, keyed by position. <code>null</code> until the Upload Vehicle Photos API is called.
+     */
+    @JsonIgnore
+    public Optional<QuoteResponseAttachments> getAttachments() {
+        if (attachments == null) {
+            return Optional.empty();
+        }
+        return attachments;
+    }
+
+    /**
+     * @return When the quote request was made. Read it together with <code>quotes[].quote_expiry_date</code> when deciding whether to re-quote.
+     */
+    @JsonProperty("created_at")
+    public Optional<OffsetDateTime> getCreatedAt() {
+        return createdAt;
+    }
+
+    /**
+     * @return When the record last changed, for example after vehicle photos were uploaded.
+     */
+    @JsonProperty("updated_at")
+    public Optional<OffsetDateTime> getUpdatedAt() {
+        return updatedAt;
+    }
+
+    /**
+     * @return The owner's national ID (starts with 1) or Iqama ID (starts with 2), echoed from the request.
      */
     @JsonProperty("owner_id")
-    public Optional<Integer> getOwnerId() {
+    public Optional<String> getOwnerId() {
         return ownerId;
     }
 
@@ -106,7 +184,7 @@ public final class QuoteResponse {
     }
 
     /**
-     * @return The owner's birthdate. Hijri for Saudi nationals, Gregorian for others
+     * @return The owner's birthdate. Hijri for Saudi nationals, Gregorian for others. Null for a company buyer, whose drivers carry their own
      */
     @JsonProperty("birthdate")
     public Optional<String> getBirthdate() {
@@ -114,7 +192,7 @@ public final class QuoteResponse {
     }
 
     /**
-     * @return The car sequence number from 9 digits
+     * @return The car sequence number, 5 to 10 digits
      */
     @JsonProperty("car_sequence_number")
     public Optional<Integer> getCarSequenceNumber() {
@@ -122,11 +200,35 @@ public final class QuoteResponse {
     }
 
     /**
-     * @return Custom car number for newly imported cars (present when <code>custom_number</code> was used in the request)
+     * @return Customs card number for an imported vehicle. Present when custom_number was used in the request.
      */
     @JsonProperty("custom_number")
     public Optional<String> getCustomNumber() {
         return customNumber;
+    }
+
+    /**
+     * @return Vehicle maker code used to register a customs-card vehicle.
+     */
+    @JsonProperty("maker_code")
+    public Optional<Integer> getMakerCode() {
+        return makerCode;
+    }
+
+    /**
+     * @return Vehicle model code used to register a customs-card vehicle.
+     */
+    @JsonProperty("model_code")
+    public Optional<Integer> getModelCode() {
+        return modelCode;
+    }
+
+    /**
+     * @return Vehicle body-type code used to register a customs-card vehicle.
+     */
+    @JsonProperty("body_type_code")
+    public Optional<Integer> getBodyTypeCode() {
+        return bodyTypeCode;
     }
 
     /**
@@ -170,43 +272,25 @@ public final class QuoteResponse {
     }
 
     /**
-     * @return An array representing each insurance company quote. Each item has the company name, the prices, and the benefits.
+     * @return The owner's email, echoed from the request.
      */
-    @JsonProperty("quotes")
-    public Optional<List<QuoteResponseQuotesItem>> getQuotes() {
-        return quotes;
+    @JsonProperty("email")
+    public Optional<String> getEmail() {
+        return email;
     }
 
     /**
-     * @return Your own client ID
+     * @return The current owner's ID on an ownership transfer. Filled with <code>owner_id</code> when <code>is_ownership_transfer</code> is false.
      */
-    @JsonProperty("client_id")
-    public Optional<String> getClientId() {
-        return clientId;
+    @JsonProperty("current_car_owner_id")
+    public Optional<String> getCurrentCarOwnerId() {
+        return currentCarOwnerId;
     }
 
-    /**
-     * @return In case of an update on this quote, this date will change
-     */
-    @JsonProperty("updated_at")
-    public Optional<OffsetDateTime> getUpdatedAt() {
-        return updatedAt;
-    }
-
-    /**
-     * @return When was the quote requested
-     */
-    @JsonProperty("created_at")
-    public Optional<OffsetDateTime> getCreatedAt() {
-        return createdAt;
-    }
-
-    /**
-     * @return Yasmina ID for the quote. You can use it to delete items or showing it again to the customer
-     */
-    @JsonProperty("id")
-    public Optional<Integer> getId() {
-        return id;
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("attachments")
+    private Optional<QuoteResponseAttachments> _getAttachments() {
+        return attachments;
     }
 
     @java.lang.Override
@@ -221,41 +305,53 @@ public final class QuoteResponse {
     }
 
     private boolean equalTo(QuoteResponse other) {
-        return ownerId.equals(other.ownerId)
+        return id.equals(other.id)
+                && quotes.equals(other.quotes)
+                && clientId.equals(other.clientId)
+                && attachments.equals(other.attachments)
+                && createdAt.equals(other.createdAt)
+                && updatedAt.equals(other.updatedAt)
+                && ownerId.equals(other.ownerId)
                 && phone.equals(other.phone)
                 && birthdate.equals(other.birthdate)
                 && carSequenceNumber.equals(other.carSequenceNumber)
                 && customNumber.equals(other.customNumber)
+                && makerCode.equals(other.makerCode)
+                && modelCode.equals(other.modelCode)
+                && bodyTypeCode.equals(other.bodyTypeCode)
                 && isOwnershipTransfer.equals(other.isOwnershipTransfer)
                 && carEstimatedCost.equals(other.carEstimatedCost)
                 && carModelYear.equals(other.carModelYear)
                 && startDate.equals(other.startDate)
                 && drivers.equals(other.drivers)
-                && quotes.equals(other.quotes)
-                && clientId.equals(other.clientId)
-                && updatedAt.equals(other.updatedAt)
-                && createdAt.equals(other.createdAt)
-                && id.equals(other.id);
+                && email.equals(other.email)
+                && currentCarOwnerId.equals(other.currentCarOwnerId);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
+                this.id,
+                this.quotes,
+                this.clientId,
+                this.attachments,
+                this.createdAt,
+                this.updatedAt,
                 this.ownerId,
                 this.phone,
                 this.birthdate,
                 this.carSequenceNumber,
                 this.customNumber,
+                this.makerCode,
+                this.modelCode,
+                this.bodyTypeCode,
                 this.isOwnershipTransfer,
                 this.carEstimatedCost,
                 this.carModelYear,
                 this.startDate,
                 this.drivers,
-                this.quotes,
-                this.clientId,
-                this.updatedAt,
-                this.createdAt,
-                this.id);
+                this.email,
+                this.currentCarOwnerId);
     }
 
     @java.lang.Override
@@ -269,7 +365,19 @@ public final class QuoteResponse {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<Integer> ownerId = Optional.empty();
+        private Optional<Integer> id = Optional.empty();
+
+        private Optional<List<CompanyQuote>> quotes = Optional.empty();
+
+        private Optional<String> clientId = Optional.empty();
+
+        private Optional<QuoteResponseAttachments> attachments = Optional.empty();
+
+        private Optional<OffsetDateTime> createdAt = Optional.empty();
+
+        private Optional<OffsetDateTime> updatedAt = Optional.empty();
+
+        private Optional<String> ownerId = Optional.empty();
 
         private Optional<String> phone = Optional.empty();
 
@@ -278,6 +386,12 @@ public final class QuoteResponse {
         private Optional<Integer> carSequenceNumber = Optional.empty();
 
         private Optional<String> customNumber = Optional.empty();
+
+        private Optional<Integer> makerCode = Optional.empty();
+
+        private Optional<Integer> modelCode = Optional.empty();
+
+        private Optional<Integer> bodyTypeCode = Optional.empty();
 
         private Optional<Boolean> isOwnershipTransfer = Optional.empty();
 
@@ -289,15 +403,9 @@ public final class QuoteResponse {
 
         private Optional<List<QuoteResponseDriversItem>> drivers = Optional.empty();
 
-        private Optional<List<QuoteResponseQuotesItem>> quotes = Optional.empty();
+        private Optional<String> email = Optional.empty();
 
-        private Optional<String> clientId = Optional.empty();
-
-        private Optional<OffsetDateTime> updatedAt = Optional.empty();
-
-        private Optional<OffsetDateTime> createdAt = Optional.empty();
-
-        private Optional<Integer> id = Optional.empty();
+        private Optional<String> currentCarOwnerId = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -305,34 +413,135 @@ public final class QuoteResponse {
         private Builder() {}
 
         public Builder from(QuoteResponse other) {
+            id(other.getId());
+            quotes(other.getQuotes());
+            clientId(other.getClientId());
+            attachments(other.getAttachments());
+            createdAt(other.getCreatedAt());
+            updatedAt(other.getUpdatedAt());
             ownerId(other.getOwnerId());
             phone(other.getPhone());
             birthdate(other.getBirthdate());
             carSequenceNumber(other.getCarSequenceNumber());
             customNumber(other.getCustomNumber());
+            makerCode(other.getMakerCode());
+            modelCode(other.getModelCode());
+            bodyTypeCode(other.getBodyTypeCode());
             isOwnershipTransfer(other.getIsOwnershipTransfer());
             carEstimatedCost(other.getCarEstimatedCost());
             carModelYear(other.getCarModelYear());
             startDate(other.getStartDate());
             drivers(other.getDrivers());
-            quotes(other.getQuotes());
-            clientId(other.getClientId());
-            updatedAt(other.getUpdatedAt());
-            createdAt(other.getCreatedAt());
-            id(other.getId());
+            email(other.getEmail());
+            currentCarOwnerId(other.getCurrentCarOwnerId());
             return this;
         }
 
         /**
-         * <p>The owner’s national ID or Iqama ID</p>
+         * <p>Yasmina's identifier for this quote request. Send it as <code>quote_request_id</code> when issuing a policy, and use it with the Show Quote and Delete Quote APIs.</p>
+         */
+        @JsonSetter(value = "id", nulls = Nulls.SKIP)
+        public Builder id(Optional<Integer> id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder id(Integer id) {
+            this.id = Optional.ofNullable(id);
+            return this;
+        }
+
+        /**
+         * <p>One entry per offer returned by the insurance providers. Empty when no provider priced this vehicle and driver combination.</p>
+         */
+        @JsonSetter(value = "quotes", nulls = Nulls.SKIP)
+        public Builder quotes(Optional<List<CompanyQuote>> quotes) {
+            this.quotes = quotes;
+            return this;
+        }
+
+        public Builder quotes(List<CompanyQuote> quotes) {
+            this.quotes = Optional.ofNullable(quotes);
+            return this;
+        }
+
+        /**
+         * <p>Your client identifier. The same value on every quote request you create.</p>
+         */
+        @JsonSetter(value = "client_id", nulls = Nulls.SKIP)
+        public Builder clientId(Optional<String> clientId) {
+            this.clientId = clientId;
+            return this;
+        }
+
+        public Builder clientId(String clientId) {
+            this.clientId = Optional.ofNullable(clientId);
+            return this;
+        }
+
+        /**
+         * <p>The five vehicle photos once uploaded, keyed by position. <code>null</code> until the Upload Vehicle Photos API is called.</p>
+         */
+        @JsonSetter(value = "attachments", nulls = Nulls.SKIP)
+        public Builder attachments(Optional<QuoteResponseAttachments> attachments) {
+            this.attachments = attachments;
+            return this;
+        }
+
+        public Builder attachments(QuoteResponseAttachments attachments) {
+            this.attachments = Optional.ofNullable(attachments);
+            return this;
+        }
+
+        public Builder attachments(Nullable<QuoteResponseAttachments> attachments) {
+            if (attachments.isNull()) {
+                this.attachments = null;
+            } else if (attachments.isEmpty()) {
+                this.attachments = Optional.empty();
+            } else {
+                this.attachments = Optional.of(attachments.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>When the quote request was made. Read it together with <code>quotes[].quote_expiry_date</code> when deciding whether to re-quote.</p>
+         */
+        @JsonSetter(value = "created_at", nulls = Nulls.SKIP)
+        public Builder createdAt(Optional<OffsetDateTime> createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        public Builder createdAt(OffsetDateTime createdAt) {
+            this.createdAt = Optional.ofNullable(createdAt);
+            return this;
+        }
+
+        /**
+         * <p>When the record last changed, for example after vehicle photos were uploaded.</p>
+         */
+        @JsonSetter(value = "updated_at", nulls = Nulls.SKIP)
+        public Builder updatedAt(Optional<OffsetDateTime> updatedAt) {
+            this.updatedAt = updatedAt;
+            return this;
+        }
+
+        public Builder updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = Optional.ofNullable(updatedAt);
+            return this;
+        }
+
+        /**
+         * <p>The owner's national ID (starts with 1) or Iqama ID (starts with 2), echoed from the request.</p>
          */
         @JsonSetter(value = "owner_id", nulls = Nulls.SKIP)
-        public Builder ownerId(Optional<Integer> ownerId) {
+        public Builder ownerId(Optional<String> ownerId) {
             this.ownerId = ownerId;
             return this;
         }
 
-        public Builder ownerId(Integer ownerId) {
+        public Builder ownerId(String ownerId) {
             this.ownerId = Optional.ofNullable(ownerId);
             return this;
         }
@@ -352,7 +561,7 @@ public final class QuoteResponse {
         }
 
         /**
-         * <p>The owner's birthdate. Hijri for Saudi nationals, Gregorian for others</p>
+         * <p>The owner's birthdate. Hijri for Saudi nationals, Gregorian for others. Null for a company buyer, whose drivers carry their own</p>
          */
         @JsonSetter(value = "birthdate", nulls = Nulls.SKIP)
         public Builder birthdate(Optional<String> birthdate) {
@@ -366,7 +575,7 @@ public final class QuoteResponse {
         }
 
         /**
-         * <p>The car sequence number from 9 digits</p>
+         * <p>The car sequence number, 5 to 10 digits</p>
          */
         @JsonSetter(value = "car_sequence_number", nulls = Nulls.SKIP)
         public Builder carSequenceNumber(Optional<Integer> carSequenceNumber) {
@@ -380,7 +589,7 @@ public final class QuoteResponse {
         }
 
         /**
-         * <p>Custom car number for newly imported cars (present when <code>custom_number</code> was used in the request)</p>
+         * <p>Customs card number for an imported vehicle. Present when custom_number was used in the request.</p>
          */
         @JsonSetter(value = "custom_number", nulls = Nulls.SKIP)
         public Builder customNumber(Optional<String> customNumber) {
@@ -390,6 +599,48 @@ public final class QuoteResponse {
 
         public Builder customNumber(String customNumber) {
             this.customNumber = Optional.ofNullable(customNumber);
+            return this;
+        }
+
+        /**
+         * <p>Vehicle maker code used to register a customs-card vehicle.</p>
+         */
+        @JsonSetter(value = "maker_code", nulls = Nulls.SKIP)
+        public Builder makerCode(Optional<Integer> makerCode) {
+            this.makerCode = makerCode;
+            return this;
+        }
+
+        public Builder makerCode(Integer makerCode) {
+            this.makerCode = Optional.ofNullable(makerCode);
+            return this;
+        }
+
+        /**
+         * <p>Vehicle model code used to register a customs-card vehicle.</p>
+         */
+        @JsonSetter(value = "model_code", nulls = Nulls.SKIP)
+        public Builder modelCode(Optional<Integer> modelCode) {
+            this.modelCode = modelCode;
+            return this;
+        }
+
+        public Builder modelCode(Integer modelCode) {
+            this.modelCode = Optional.ofNullable(modelCode);
+            return this;
+        }
+
+        /**
+         * <p>Vehicle body-type code used to register a customs-card vehicle.</p>
+         */
+        @JsonSetter(value = "body_type_code", nulls = Nulls.SKIP)
+        public Builder bodyTypeCode(Optional<Integer> bodyTypeCode) {
+            this.bodyTypeCode = bodyTypeCode;
+            return this;
+        }
+
+        public Builder bodyTypeCode(Integer bodyTypeCode) {
+            this.bodyTypeCode = Optional.ofNullable(bodyTypeCode);
             return this;
         }
 
@@ -464,92 +715,56 @@ public final class QuoteResponse {
         }
 
         /**
-         * <p>An array representing each insurance company quote. Each item has the company name, the prices, and the benefits.</p>
+         * <p>The owner's email, echoed from the request.</p>
          */
-        @JsonSetter(value = "quotes", nulls = Nulls.SKIP)
-        public Builder quotes(Optional<List<QuoteResponseQuotesItem>> quotes) {
-            this.quotes = quotes;
+        @JsonSetter(value = "email", nulls = Nulls.SKIP)
+        public Builder email(Optional<String> email) {
+            this.email = email;
             return this;
         }
 
-        public Builder quotes(List<QuoteResponseQuotesItem> quotes) {
-            this.quotes = Optional.ofNullable(quotes);
+        public Builder email(String email) {
+            this.email = Optional.ofNullable(email);
             return this;
         }
 
         /**
-         * <p>Your own client ID</p>
+         * <p>The current owner's ID on an ownership transfer. Filled with <code>owner_id</code> when <code>is_ownership_transfer</code> is false.</p>
          */
-        @JsonSetter(value = "client_id", nulls = Nulls.SKIP)
-        public Builder clientId(Optional<String> clientId) {
-            this.clientId = clientId;
+        @JsonSetter(value = "current_car_owner_id", nulls = Nulls.SKIP)
+        public Builder currentCarOwnerId(Optional<String> currentCarOwnerId) {
+            this.currentCarOwnerId = currentCarOwnerId;
             return this;
         }
 
-        public Builder clientId(String clientId) {
-            this.clientId = Optional.ofNullable(clientId);
-            return this;
-        }
-
-        /**
-         * <p>In case of an update on this quote, this date will change</p>
-         */
-        @JsonSetter(value = "updated_at", nulls = Nulls.SKIP)
-        public Builder updatedAt(Optional<OffsetDateTime> updatedAt) {
-            this.updatedAt = updatedAt;
-            return this;
-        }
-
-        public Builder updatedAt(OffsetDateTime updatedAt) {
-            this.updatedAt = Optional.ofNullable(updatedAt);
-            return this;
-        }
-
-        /**
-         * <p>When was the quote requested</p>
-         */
-        @JsonSetter(value = "created_at", nulls = Nulls.SKIP)
-        public Builder createdAt(Optional<OffsetDateTime> createdAt) {
-            this.createdAt = createdAt;
-            return this;
-        }
-
-        public Builder createdAt(OffsetDateTime createdAt) {
-            this.createdAt = Optional.ofNullable(createdAt);
-            return this;
-        }
-
-        /**
-         * <p>Yasmina ID for the quote. You can use it to delete items or showing it again to the customer</p>
-         */
-        @JsonSetter(value = "id", nulls = Nulls.SKIP)
-        public Builder id(Optional<Integer> id) {
-            this.id = id;
-            return this;
-        }
-
-        public Builder id(Integer id) {
-            this.id = Optional.ofNullable(id);
+        public Builder currentCarOwnerId(String currentCarOwnerId) {
+            this.currentCarOwnerId = Optional.ofNullable(currentCarOwnerId);
             return this;
         }
 
         public QuoteResponse build() {
             return new QuoteResponse(
+                    id,
+                    quotes,
+                    clientId,
+                    attachments,
+                    createdAt,
+                    updatedAt,
                     ownerId,
                     phone,
                     birthdate,
                     carSequenceNumber,
                     customNumber,
+                    makerCode,
+                    modelCode,
+                    bodyTypeCode,
                     isOwnershipTransfer,
                     carEstimatedCost,
                     carModelYear,
                     startDate,
                     drivers,
-                    quotes,
-                    clientId,
-                    updatedAt,
-                    createdAt,
-                    id,
+                    email,
+                    currentCarOwnerId,
                     additionalProperties);
         }
 

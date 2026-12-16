@@ -6,17 +6,16 @@ package com.yasminaai.api.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class QuoteResponseQuotesItemType {
-    public static final QuoteResponseQuotesItemType TPL = new QuoteResponseQuotesItemType(Value.TPL, "TPL");
+public final class EmbedSessionPlatform {
+    public static final EmbedSessionPlatform WEB = new EmbedSessionPlatform(Value.WEB, "web");
 
-    public static final QuoteResponseQuotesItemType COMPREHENSIVE =
-            new QuoteResponseQuotesItemType(Value.COMPREHENSIVE, "Comprehensive");
+    public static final EmbedSessionPlatform WEBVIEW = new EmbedSessionPlatform(Value.WEBVIEW, "webview");
 
     private final Value value;
 
     private final String string;
 
-    QuoteResponseQuotesItemType(Value value, String string) {
+    EmbedSessionPlatform(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -34,8 +33,7 @@ public final class QuoteResponseQuotesItemType {
     @java.lang.Override
     public boolean equals(Object other) {
         return (this == other)
-                || (other instanceof QuoteResponseQuotesItemType
-                        && this.string.equals(((QuoteResponseQuotesItemType) other).string));
+                || (other instanceof EmbedSessionPlatform && this.string.equals(((EmbedSessionPlatform) other).string));
     }
 
     @java.lang.Override
@@ -45,10 +43,10 @@ public final class QuoteResponseQuotesItemType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case TPL:
-                return visitor.visitTpl();
-            case COMPREHENSIVE:
-                return visitor.visitComprehensive();
+            case WEB:
+                return visitor.visitWeb();
+            case WEBVIEW:
+                return visitor.visitWebview();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -56,29 +54,29 @@ public final class QuoteResponseQuotesItemType {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static QuoteResponseQuotesItemType valueOf(String value) {
+    public static EmbedSessionPlatform valueOf(String value) {
         switch (value) {
-            case "TPL":
-                return TPL;
-            case "Comprehensive":
-                return COMPREHENSIVE;
+            case "web":
+                return WEB;
+            case "webview":
+                return WEBVIEW;
             default:
-                return new QuoteResponseQuotesItemType(Value.UNKNOWN, value);
+                return new EmbedSessionPlatform(Value.UNKNOWN, value);
         }
     }
 
     public enum Value {
-        TPL,
+        WEB,
 
-        COMPREHENSIVE,
+        WEBVIEW,
 
         UNKNOWN
     }
 
     public interface Visitor<T> {
-        T visitTpl();
+        T visitWeb();
 
-        T visitComprehensive();
+        T visitWebview();
 
         T visitUnknown(String unknownType);
     }

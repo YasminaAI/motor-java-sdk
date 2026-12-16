@@ -31,15 +31,23 @@ public final class PostQuoteRequestsRequest {
 
     private final String ownerId;
 
-    private final Optional<String> email;
+    private final Optional<String> authorizedPersonId;
+
+    private final String email;
 
     private final String phone;
 
-    private final String birthdate;
+    private final Optional<String> birthdate;
 
     private final Optional<String> carSequenceNumber;
 
     private final Optional<String> customNumber;
+
+    private final Optional<Integer> makerCode;
+
+    private final Optional<Integer> modelCode;
+
+    private final Optional<Integer> bodyTypeCode;
 
     private final Optional<Boolean> isOwnershipTransfer;
 
@@ -59,11 +67,15 @@ public final class PostQuoteRequestsRequest {
             Optional<PostQuoteRequestsRequestAcceptLanguage> acceptLanguage,
             String otp,
             String ownerId,
-            Optional<String> email,
+            Optional<String> authorizedPersonId,
+            String email,
             String phone,
-            String birthdate,
+            Optional<String> birthdate,
             Optional<String> carSequenceNumber,
             Optional<String> customNumber,
+            Optional<Integer> makerCode,
+            Optional<Integer> modelCode,
+            Optional<Integer> bodyTypeCode,
             Optional<Boolean> isOwnershipTransfer,
             Optional<String> currentCarOwnerId,
             double carEstimatedCost,
@@ -74,11 +86,15 @@ public final class PostQuoteRequestsRequest {
         this.acceptLanguage = acceptLanguage;
         this.otp = otp;
         this.ownerId = ownerId;
+        this.authorizedPersonId = authorizedPersonId;
         this.email = email;
         this.phone = phone;
         this.birthdate = birthdate;
         this.carSequenceNumber = carSequenceNumber;
         this.customNumber = customNumber;
+        this.makerCode = makerCode;
+        this.modelCode = modelCode;
+        this.bodyTypeCode = bodyTypeCode;
         this.isOwnershipTransfer = isOwnershipTransfer;
         this.currentCarOwnerId = currentCarOwnerId;
         this.carEstimatedCost = carEstimatedCost;
@@ -105,7 +121,7 @@ public final class PostQuoteRequestsRequest {
     }
 
     /**
-     * @return Owner ID must be 10 digits starting with 1, 2, or 7
+     * @return The buyer's ID, 10 digits. For a person: a national ID (starts with 1 for Saudi nationals) or an Iqama ID (starts with 2 for residents). For a company (SME Motor): its Commercial Registration number (starts with 7), together with authorized_person_id and drivers.
      */
     @JsonProperty("owner_id")
     public String getOwnerId() {
@@ -113,10 +129,18 @@ public final class PostQuoteRequestsRequest {
     }
 
     /**
+     * @return Company buyer only (owner_id starts with 7), and required then: the national ID or Iqama ID of the person authorized to act for the company, who verifies by OTP and signs. Not accepted for an individual buyer.
+     */
+    @JsonProperty("authorized_person_id")
+    public Optional<String> getAuthorizedPersonId() {
+        return authorizedPersonId;
+    }
+
+    /**
      * @return Email address must be valid and belongs to the customer
      */
     @JsonProperty("email")
-    public Optional<String> getEmail() {
+    public String getEmail() {
         return email;
     }
 
@@ -129,15 +153,15 @@ public final class PostQuoteRequestsRequest {
     }
 
     /**
-     * @return Birthdate in YYYY-MM-DD format
+     * @return Individual buyer only, and required then: the owner's birthdate in YYYY-MM-DD format. For a Saudi national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1409-09-14; for an Iqama ID (starts with 2) give a Gregorian date. The owner must be between 18 and 110 years old. A company buyer (owner_id starts with 7) has no birthdate: each of its drivers carries their own, and one sent for a company is ignored.
      */
     @JsonProperty("birthdate")
-    public String getBirthdate() {
+    public Optional<String> getBirthdate() {
         return birthdate;
     }
 
     /**
-     * @return Car sequence number must be 8 or 9 digits
+     * @return Car sequence number must be 5 to 10 digits
      */
     @JsonProperty("car_sequence_number")
     public Optional<String> getCarSequenceNumber() {
@@ -145,11 +169,35 @@ public final class PostQuoteRequestsRequest {
     }
 
     /**
-     * @return Custom car number between 1000000 and 9999999999 (for newly imported cars)
+     * @return Customs card number between 100000 and 9999999999 for an imported vehicle. When provided, maker_code, model_code, and body_type_code are required, and car_sequence_number must be omitted.
      */
     @JsonProperty("custom_number")
     public Optional<String> getCustomNumber() {
         return customNumber;
+    }
+
+    /**
+     * @return Required with custom_number. Use a code returned by GET /vehicle-makers.
+     */
+    @JsonProperty("maker_code")
+    public Optional<Integer> getMakerCode() {
+        return makerCode;
+    }
+
+    /**
+     * @return Required with custom_number. Use a code returned by GET /vehicle-models for the selected maker_code.
+     */
+    @JsonProperty("model_code")
+    public Optional<Integer> getModelCode() {
+        return modelCode;
+    }
+
+    /**
+     * @return Required with custom_number. Use a code returned by GET /vehicle-body-types.
+     */
+    @JsonProperty("body_type_code")
+    public Optional<Integer> getBodyTypeCode() {
+        return bodyTypeCode;
     }
 
     /**
@@ -161,7 +209,7 @@ public final class PostQuoteRequestsRequest {
     }
 
     /**
-     * @return Required if is_ownership_transfer is true; 10 digits starting with 1,2,7
+     * @return Required if is_ownership_transfer is true; the current owner's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.
      */
     @JsonProperty("current_car_owner_id")
     public Optional<String> getCurrentCarOwnerId() {
@@ -193,7 +241,7 @@ public final class PostQuoteRequestsRequest {
     }
 
     /**
-     * @return List of drivers for the vehicle. When provided, the sum of all driving_percentage values must equal 100, and the owner must be included among the drivers.
+     * @return List of drivers for the vehicle, up to four. Optional for an individual buyer: when provided, the owner must be among the drivers with at least 25%; when omitted, the owner is the sole driver at 100%. Required for a company buyer (owner_id starts with 7), with at least one driver: a company cannot drive, and its authorized person is not assumed to drive, so list exactly who does. In both cases the driving_percentage values must add up to 100.
      */
     @JsonProperty("drivers")
     public Optional<List<PostQuoteRequestsRequestDriversItem>> getDrivers() {
@@ -215,11 +263,15 @@ public final class PostQuoteRequestsRequest {
         return acceptLanguage.equals(other.acceptLanguage)
                 && otp.equals(other.otp)
                 && ownerId.equals(other.ownerId)
+                && authorizedPersonId.equals(other.authorizedPersonId)
                 && email.equals(other.email)
                 && phone.equals(other.phone)
                 && birthdate.equals(other.birthdate)
                 && carSequenceNumber.equals(other.carSequenceNumber)
                 && customNumber.equals(other.customNumber)
+                && makerCode.equals(other.makerCode)
+                && modelCode.equals(other.modelCode)
+                && bodyTypeCode.equals(other.bodyTypeCode)
                 && isOwnershipTransfer.equals(other.isOwnershipTransfer)
                 && currentCarOwnerId.equals(other.currentCarOwnerId)
                 && carEstimatedCost == other.carEstimatedCost
@@ -234,11 +286,15 @@ public final class PostQuoteRequestsRequest {
                 this.acceptLanguage,
                 this.otp,
                 this.ownerId,
+                this.authorizedPersonId,
                 this.email,
                 this.phone,
                 this.birthdate,
                 this.carSequenceNumber,
                 this.customNumber,
+                this.makerCode,
+                this.modelCode,
+                this.bodyTypeCode,
                 this.isOwnershipTransfer,
                 this.currentCarOwnerId,
                 this.carEstimatedCost,
@@ -267,23 +323,23 @@ public final class PostQuoteRequestsRequest {
 
     public interface OwnerIdStage {
         /**
-         * <p>Owner ID must be 10 digits starting with 1, 2, or 7</p>
+         * <p>The buyer's ID, 10 digits. For a person: a national ID (starts with 1 for Saudi nationals) or an Iqama ID (starts with 2 for residents). For a company (SME Motor): its Commercial Registration number (starts with 7), together with authorized_person_id and drivers.</p>
          */
-        PhoneStage ownerId(@NotNull String ownerId);
+        EmailStage ownerId(@NotNull String ownerId);
+    }
+
+    public interface EmailStage {
+        /**
+         * <p>Email address must be valid and belongs to the customer</p>
+         */
+        PhoneStage email(@NotNull String email);
     }
 
     public interface PhoneStage {
         /**
          * <p>Phone number must start with 05 and be 10 digits</p>
          */
-        BirthdateStage phone(@NotNull String phone);
-    }
-
-    public interface BirthdateStage {
-        /**
-         * <p>Birthdate in YYYY-MM-DD format</p>
-         */
-        CarEstimatedCostStage birthdate(@NotNull String birthdate);
+        CarEstimatedCostStage phone(@NotNull String phone);
     }
 
     public interface CarEstimatedCostStage {
@@ -308,25 +364,53 @@ public final class PostQuoteRequestsRequest {
         _FinalStage acceptLanguage(PostQuoteRequestsRequestAcceptLanguage acceptLanguage);
 
         /**
-         * <p>Email address must be valid and belongs to the customer</p>
+         * <p>Company buyer only (owner_id starts with 7), and required then: the national ID or Iqama ID of the person authorized to act for the company, who verifies by OTP and signs. Not accepted for an individual buyer.</p>
          */
-        _FinalStage email(Optional<String> email);
+        _FinalStage authorizedPersonId(Optional<String> authorizedPersonId);
 
-        _FinalStage email(String email);
+        _FinalStage authorizedPersonId(String authorizedPersonId);
 
         /**
-         * <p>Car sequence number must be 8 or 9 digits</p>
+         * <p>Individual buyer only, and required then: the owner's birthdate in YYYY-MM-DD format. For a Saudi national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1409-09-14; for an Iqama ID (starts with 2) give a Gregorian date. The owner must be between 18 and 110 years old. A company buyer (owner_id starts with 7) has no birthdate: each of its drivers carries their own, and one sent for a company is ignored.</p>
+         */
+        _FinalStage birthdate(Optional<String> birthdate);
+
+        _FinalStage birthdate(String birthdate);
+
+        /**
+         * <p>Car sequence number must be 5 to 10 digits</p>
          */
         _FinalStage carSequenceNumber(Optional<String> carSequenceNumber);
 
         _FinalStage carSequenceNumber(String carSequenceNumber);
 
         /**
-         * <p>Custom car number between 1000000 and 9999999999 (for newly imported cars)</p>
+         * <p>Customs card number between 100000 and 9999999999 for an imported vehicle. When provided, maker_code, model_code, and body_type_code are required, and car_sequence_number must be omitted.</p>
          */
         _FinalStage customNumber(Optional<String> customNumber);
 
         _FinalStage customNumber(String customNumber);
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-makers.</p>
+         */
+        _FinalStage makerCode(Optional<Integer> makerCode);
+
+        _FinalStage makerCode(Integer makerCode);
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-models for the selected maker_code.</p>
+         */
+        _FinalStage modelCode(Optional<Integer> modelCode);
+
+        _FinalStage modelCode(Integer modelCode);
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-body-types.</p>
+         */
+        _FinalStage bodyTypeCode(Optional<Integer> bodyTypeCode);
+
+        _FinalStage bodyTypeCode(Integer bodyTypeCode);
 
         /**
          * <p>Indicates if the ownership is being transferred</p>
@@ -336,7 +420,7 @@ public final class PostQuoteRequestsRequest {
         _FinalStage isOwnershipTransfer(Boolean isOwnershipTransfer);
 
         /**
-         * <p>Required if is_ownership_transfer is true; 10 digits starting with 1,2,7</p>
+         * <p>Required if is_ownership_transfer is true; the current owner's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.</p>
          */
         _FinalStage currentCarOwnerId(Optional<String> currentCarOwnerId);
 
@@ -357,7 +441,7 @@ public final class PostQuoteRequestsRequest {
         _FinalStage startDate(String startDate);
 
         /**
-         * <p>List of drivers for the vehicle. When provided, the sum of all driving_percentage values must equal 100, and the owner must be included among the drivers.</p>
+         * <p>List of drivers for the vehicle, up to four. Optional for an individual buyer: when provided, the owner must be among the drivers with at least 25%; when omitted, the owner is the sole driver at 100%. Required for a company buyer (owner_id starts with 7), with at least one driver: a company cannot drive, and its authorized person is not assumed to drive, so list exactly who does. In both cases the driving_percentage values must add up to 100.</p>
          */
         _FinalStage drivers(Optional<List<PostQuoteRequestsRequestDriversItem>> drivers);
 
@@ -366,14 +450,14 @@ public final class PostQuoteRequestsRequest {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder
-            implements OtpStage, OwnerIdStage, PhoneStage, BirthdateStage, CarEstimatedCostStage, _FinalStage {
+            implements OtpStage, OwnerIdStage, EmailStage, PhoneStage, CarEstimatedCostStage, _FinalStage {
         private String otp;
 
         private String ownerId;
 
-        private String phone;
+        private String email;
 
-        private String birthdate;
+        private String phone;
 
         private double carEstimatedCost;
 
@@ -387,11 +471,19 @@ public final class PostQuoteRequestsRequest {
 
         private Optional<Boolean> isOwnershipTransfer = Optional.empty();
 
+        private Optional<Integer> bodyTypeCode = Optional.empty();
+
+        private Optional<Integer> modelCode = Optional.empty();
+
+        private Optional<Integer> makerCode = Optional.empty();
+
         private Optional<String> customNumber = Optional.empty();
 
         private Optional<String> carSequenceNumber = Optional.empty();
 
-        private Optional<String> email = Optional.empty();
+        private Optional<String> birthdate = Optional.empty();
+
+        private Optional<String> authorizedPersonId = Optional.empty();
 
         private Optional<PostQuoteRequestsRequestAcceptLanguage> acceptLanguage = Optional.empty();
 
@@ -405,11 +497,15 @@ public final class PostQuoteRequestsRequest {
             acceptLanguage(other.getAcceptLanguage());
             otp(other.getOtp());
             ownerId(other.getOwnerId());
+            authorizedPersonId(other.getAuthorizedPersonId());
             email(other.getEmail());
             phone(other.getPhone());
             birthdate(other.getBirthdate());
             carSequenceNumber(other.getCarSequenceNumber());
             customNumber(other.getCustomNumber());
+            makerCode(other.getMakerCode());
+            modelCode(other.getModelCode());
+            bodyTypeCode(other.getBodyTypeCode());
             isOwnershipTransfer(other.getIsOwnershipTransfer());
             currentCarOwnerId(other.getCurrentCarOwnerId());
             carEstimatedCost(other.getCarEstimatedCost());
@@ -432,14 +528,26 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Owner ID must be 10 digits starting with 1, 2, or 7</p>
-         * <p>Owner ID must be 10 digits starting with 1, 2, or 7</p>
+         * <p>The buyer's ID, 10 digits. For a person: a national ID (starts with 1 for Saudi nationals) or an Iqama ID (starts with 2 for residents). For a company (SME Motor): its Commercial Registration number (starts with 7), together with authorized_person_id and drivers.</p>
+         * <p>The buyer's ID, 10 digits. For a person: a national ID (starts with 1 for Saudi nationals) or an Iqama ID (starts with 2 for residents). For a company (SME Motor): its Commercial Registration number (starts with 7), together with authorized_person_id and drivers.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
         @JsonSetter("owner_id")
-        public PhoneStage ownerId(@NotNull String ownerId) {
+        public EmailStage ownerId(@NotNull String ownerId) {
             this.ownerId = Objects.requireNonNull(ownerId, "ownerId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Email address must be valid and belongs to the customer</p>
+         * <p>Email address must be valid and belongs to the customer</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("email")
+        public PhoneStage email(@NotNull String email) {
+            this.email = Objects.requireNonNull(email, "email must not be null");
             return this;
         }
 
@@ -450,20 +558,8 @@ public final class PostQuoteRequestsRequest {
          */
         @java.lang.Override
         @JsonSetter("phone")
-        public BirthdateStage phone(@NotNull String phone) {
+        public CarEstimatedCostStage phone(@NotNull String phone) {
             this.phone = Objects.requireNonNull(phone, "phone must not be null");
-            return this;
-        }
-
-        /**
-         * <p>Birthdate in YYYY-MM-DD format</p>
-         * <p>Birthdate in YYYY-MM-DD format</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("birthdate")
-        public CarEstimatedCostStage birthdate(@NotNull String birthdate) {
-            this.birthdate = Objects.requireNonNull(birthdate, "birthdate must not be null");
             return this;
         }
 
@@ -480,7 +576,7 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>List of drivers for the vehicle. When provided, the sum of all driving_percentage values must equal 100, and the owner must be included among the drivers.</p>
+         * <p>List of drivers for the vehicle, up to four. Optional for an individual buyer: when provided, the owner must be among the drivers with at least 25%; when omitted, the owner is the sole driver at 100%. Required for a company buyer (owner_id starts with 7), with at least one driver: a company cannot drive, and its authorized person is not assumed to drive, so list exactly who does. In both cases the driving_percentage values must add up to 100.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -490,7 +586,7 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>List of drivers for the vehicle. When provided, the sum of all driving_percentage values must equal 100, and the owner must be included among the drivers.</p>
+         * <p>List of drivers for the vehicle, up to four. Optional for an individual buyer: when provided, the owner must be among the drivers with at least 25%; when omitted, the owner is the sole driver at 100%. Required for a company buyer (owner_id starts with 7), with at least one driver: a company cannot drive, and its authorized person is not assumed to drive, so list exactly who does. In both cases the driving_percentage values must add up to 100.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "drivers", nulls = Nulls.SKIP)
@@ -540,7 +636,7 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Required if is_ownership_transfer is true; 10 digits starting with 1,2,7</p>
+         * <p>Required if is_ownership_transfer is true; the current owner's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -550,7 +646,7 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Required if is_ownership_transfer is true; 10 digits starting with 1,2,7</p>
+         * <p>Required if is_ownership_transfer is true; the current owner's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "current_car_owner_id", nulls = Nulls.SKIP)
@@ -580,7 +676,67 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Custom car number between 1000000 and 9999999999 (for newly imported cars)</p>
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-body-types.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage bodyTypeCode(Integer bodyTypeCode) {
+            this.bodyTypeCode = Optional.ofNullable(bodyTypeCode);
+            return this;
+        }
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-body-types.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "body_type_code", nulls = Nulls.SKIP)
+        public _FinalStage bodyTypeCode(Optional<Integer> bodyTypeCode) {
+            this.bodyTypeCode = bodyTypeCode;
+            return this;
+        }
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-models for the selected maker_code.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage modelCode(Integer modelCode) {
+            this.modelCode = Optional.ofNullable(modelCode);
+            return this;
+        }
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-models for the selected maker_code.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "model_code", nulls = Nulls.SKIP)
+        public _FinalStage modelCode(Optional<Integer> modelCode) {
+            this.modelCode = modelCode;
+            return this;
+        }
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-makers.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage makerCode(Integer makerCode) {
+            this.makerCode = Optional.ofNullable(makerCode);
+            return this;
+        }
+
+        /**
+         * <p>Required with custom_number. Use a code returned by GET /vehicle-makers.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "maker_code", nulls = Nulls.SKIP)
+        public _FinalStage makerCode(Optional<Integer> makerCode) {
+            this.makerCode = makerCode;
+            return this;
+        }
+
+        /**
+         * <p>Customs card number between 100000 and 9999999999 for an imported vehicle. When provided, maker_code, model_code, and body_type_code are required, and car_sequence_number must be omitted.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -590,7 +746,7 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Custom car number between 1000000 and 9999999999 (for newly imported cars)</p>
+         * <p>Customs card number between 100000 and 9999999999 for an imported vehicle. When provided, maker_code, model_code, and body_type_code are required, and car_sequence_number must be omitted.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "custom_number", nulls = Nulls.SKIP)
@@ -600,7 +756,7 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Car sequence number must be 8 or 9 digits</p>
+         * <p>Car sequence number must be 5 to 10 digits</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -610,7 +766,7 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Car sequence number must be 8 or 9 digits</p>
+         * <p>Car sequence number must be 5 to 10 digits</p>
          */
         @java.lang.Override
         @JsonSetter(value = "car_sequence_number", nulls = Nulls.SKIP)
@@ -620,22 +776,42 @@ public final class PostQuoteRequestsRequest {
         }
 
         /**
-         * <p>Email address must be valid and belongs to the customer</p>
+         * <p>Individual buyer only, and required then: the owner's birthdate in YYYY-MM-DD format. For a Saudi national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1409-09-14; for an Iqama ID (starts with 2) give a Gregorian date. The owner must be between 18 and 110 years old. A company buyer (owner_id starts with 7) has no birthdate: each of its drivers carries their own, and one sent for a company is ignored.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage email(String email) {
-            this.email = Optional.ofNullable(email);
+        public _FinalStage birthdate(String birthdate) {
+            this.birthdate = Optional.ofNullable(birthdate);
             return this;
         }
 
         /**
-         * <p>Email address must be valid and belongs to the customer</p>
+         * <p>Individual buyer only, and required then: the owner's birthdate in YYYY-MM-DD format. For a Saudi national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1409-09-14; for an Iqama ID (starts with 2) give a Gregorian date. The owner must be between 18 and 110 years old. A company buyer (owner_id starts with 7) has no birthdate: each of its drivers carries their own, and one sent for a company is ignored.</p>
          */
         @java.lang.Override
-        @JsonSetter(value = "email", nulls = Nulls.SKIP)
-        public _FinalStage email(Optional<String> email) {
-            this.email = email;
+        @JsonSetter(value = "birthdate", nulls = Nulls.SKIP)
+        public _FinalStage birthdate(Optional<String> birthdate) {
+            this.birthdate = birthdate;
+            return this;
+        }
+
+        /**
+         * <p>Company buyer only (owner_id starts with 7), and required then: the national ID or Iqama ID of the person authorized to act for the company, who verifies by OTP and signs. Not accepted for an individual buyer.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage authorizedPersonId(String authorizedPersonId) {
+            this.authorizedPersonId = Optional.ofNullable(authorizedPersonId);
+            return this;
+        }
+
+        /**
+         * <p>Company buyer only (owner_id starts with 7), and required then: the national ID or Iqama ID of the person authorized to act for the company, who verifies by OTP and signs. Not accepted for an individual buyer.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "authorized_person_id", nulls = Nulls.SKIP)
+        public _FinalStage authorizedPersonId(Optional<String> authorizedPersonId) {
+            this.authorizedPersonId = authorizedPersonId;
             return this;
         }
 
@@ -664,11 +840,15 @@ public final class PostQuoteRequestsRequest {
                     acceptLanguage,
                     otp,
                     ownerId,
+                    authorizedPersonId,
                     email,
                     phone,
                     birthdate,
                     carSequenceNumber,
                     customNumber,
+                    makerCode,
+                    modelCode,
+                    bodyTypeCode,
                     isOwnershipTransfer,
                     currentCarOwnerId,
                     carEstimatedCost,

@@ -20,6 +20,8 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = GetQuoteRequestsRequest.Builder.class)
 public final class GetQuoteRequestsRequest {
+    private final Optional<String> ownerId;
+
     private final Optional<String> dateFrom;
 
     private final Optional<String> dateTo;
@@ -31,16 +33,26 @@ public final class GetQuoteRequestsRequest {
     private final Map<String, Object> additionalProperties;
 
     private GetQuoteRequestsRequest(
+            Optional<String> ownerId,
             Optional<String> dateFrom,
             Optional<String> dateTo,
             Optional<Integer> perPage,
             Optional<Boolean> includeAggregates,
             Map<String, Object> additionalProperties) {
+        this.ownerId = ownerId;
         this.dateFrom = dateFrom;
         this.dateTo = dateTo;
         this.perPage = perPage;
         this.includeAggregates = includeAggregates;
         this.additionalProperties = additionalProperties;
+    }
+
+    /**
+     * @return <p>only the quote requests of this owner: the <code>owner_id</code> you sent when you requested the quotes.</p>
+     */
+    @JsonProperty("owner_id")
+    public Optional<String> getOwnerId() {
+        return ownerId;
     }
 
     /**
@@ -87,7 +99,8 @@ public final class GetQuoteRequestsRequest {
     }
 
     private boolean equalTo(GetQuoteRequestsRequest other) {
-        return dateFrom.equals(other.dateFrom)
+        return ownerId.equals(other.ownerId)
+                && dateFrom.equals(other.dateFrom)
                 && dateTo.equals(other.dateTo)
                 && perPage.equals(other.perPage)
                 && includeAggregates.equals(other.includeAggregates);
@@ -95,7 +108,7 @@ public final class GetQuoteRequestsRequest {
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.dateFrom, this.dateTo, this.perPage, this.includeAggregates);
+        return Objects.hash(this.ownerId, this.dateFrom, this.dateTo, this.perPage, this.includeAggregates);
     }
 
     @java.lang.Override
@@ -109,6 +122,8 @@ public final class GetQuoteRequestsRequest {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
+        private Optional<String> ownerId = Optional.empty();
+
         private Optional<String> dateFrom = Optional.empty();
 
         private Optional<String> dateTo = Optional.empty();
@@ -123,10 +138,25 @@ public final class GetQuoteRequestsRequest {
         private Builder() {}
 
         public Builder from(GetQuoteRequestsRequest other) {
+            ownerId(other.getOwnerId());
             dateFrom(other.getDateFrom());
             dateTo(other.getDateTo());
             perPage(other.getPerPage());
             includeAggregates(other.getIncludeAggregates());
+            return this;
+        }
+
+        /**
+         * <p>Returns only the quote requests of this owner: the <code>owner_id</code> you sent when you requested the quotes.</p>
+         */
+        @JsonSetter(value = "owner_id", nulls = Nulls.SKIP)
+        public Builder ownerId(Optional<String> ownerId) {
+            this.ownerId = ownerId;
+            return this;
+        }
+
+        public Builder ownerId(String ownerId) {
+            this.ownerId = Optional.ofNullable(ownerId);
             return this;
         }
 
@@ -187,7 +217,8 @@ public final class GetQuoteRequestsRequest {
         }
 
         public GetQuoteRequestsRequest build() {
-            return new GetQuoteRequestsRequest(dateFrom, dateTo, perPage, includeAggregates, additionalProperties);
+            return new GetQuoteRequestsRequest(
+                    ownerId, dateFrom, dateTo, perPage, includeAggregates, additionalProperties);
         }
 
         public Builder additionalProperty(String key, Object value) {

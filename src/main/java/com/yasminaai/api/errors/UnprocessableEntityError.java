@@ -4,21 +4,20 @@
 package com.yasminaai.api.errors;
 
 import com.yasminaai.api.core.YasminaaiApiApiException;
-import java.util.Map;
 import okhttp3.Response;
 
 public final class UnprocessableEntityError extends YasminaaiApiApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final Map<String, Object> body;
+    private final Object body;
 
-    public UnprocessableEntityError(Map<String, Object> body) {
+    public UnprocessableEntityError(Object body) {
         super("UnprocessableEntityError", 422, body);
         this.body = body;
     }
 
-    public UnprocessableEntityError(Map<String, Object> body, Response rawResponse) {
+    public UnprocessableEntityError(Object body, Response rawResponse) {
         super("UnprocessableEntityError", 422, body, rawResponse);
         this.body = body;
     }
@@ -27,7 +26,7 @@ public final class UnprocessableEntityError extends YasminaaiApiApiException {
      * @return the body
      */
     @java.lang.Override
-    public Map<String, Object> body() {
+    public Object body() {
         return this.body;
     }
 }

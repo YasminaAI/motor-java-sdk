@@ -14,16 +14,24 @@ import com.yasminaai.api.core.YasminaaiApiException;
 import com.yasminaai.api.core.YasminaaiApiHttpResponse;
 import com.yasminaai.api.errors.NotFoundError;
 import com.yasminaai.api.errors.UnauthorizedError;
+import com.yasminaai.api.errors.UnprocessableEntityError;
 import com.yasminaai.api.resources.quotes.requests.DeleteQuoteRequestsIdRequest;
 import com.yasminaai.api.resources.quotes.requests.GetQuoteRequestsIdRequest;
 import com.yasminaai.api.resources.quotes.requests.GetQuoteRequestsRequest;
+import com.yasminaai.api.resources.quotes.requests.PostQuoteRequestsIdAttachmentsRequest;
 import com.yasminaai.api.resources.quotes.requests.PostQuoteRequestsRequest;
 import com.yasminaai.api.resources.quotes.types.DeleteQuoteRequestsIdResponse;
+import com.yasminaai.api.resources.quotes.types.PostQuoteRequestsIdAttachmentsResponse;
 import com.yasminaai.api.types.PaginatedQuoteResponse;
 import com.yasminaai.api.types.QuoteResponse;
+import com.yasminaai.api.types.UnauthorizedErrorBody;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
@@ -168,6 +176,10 @@ public class RawQuotesClient {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("quote-requests");
+        if (request.getOwnerId().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "owner_id", request.getOwnerId().get(), false);
+        }
         if (request.getDateFrom().isPresent()) {
             QueryStringMapper.addQueryParameter(
                     httpUrl, "date_from", request.getDateFrom().get(), false);
@@ -213,7 +225,8 @@ public class RawQuotesClient {
             try {
                 if (response.code() == 401) {
                     throw new UnauthorizedError(
-                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UnauthorizedErrorBody.class),
+                            response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -280,7 +293,110 @@ public class RawQuotesClient {
             try {
                 if (response.code() == 401) {
                     throw new UnauthorizedError(
-                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UnauthorizedErrorBody.class),
+                            response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new YasminaaiApiApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (IOException e) {
+            throw new YasminaaiApiException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Uploads the five vehicle photos required for comprehensive cover and registers them with the insurance provider against the selected quote. Call it before requesting the payment OTP: the provider downloads and checks every image during this call, so a photo it cannot read is rejected while the customer can still retake it, rather than after they have paid. All five are required together — a partial set is rejected. The provider keeps the first set of photos it accepts for a vehicle, so a later upload for the same vehicle still returns 200 with <code>already_registered: true</code> and leaves the registered photos as they are. The quote_price_id must belong to a comprehensive quote. In the embedded flow, photos stored with Store vehicle photos for an embed session are registered by the embed itself; you do not call this endpoint.
+     */
+    public YasminaaiApiHttpResponse<PostQuoteRequestsIdAttachmentsResponse> uploadVehiclePhotos(
+            int id,
+            File front,
+            File back,
+            File right,
+            File left,
+            File chassis,
+            PostQuoteRequestsIdAttachmentsRequest request) {
+        return uploadVehiclePhotos(id, front, back, right, left, chassis, request, null);
+    }
+
+    /**
+     * Uploads the five vehicle photos required for comprehensive cover and registers them with the insurance provider against the selected quote. Call it before requesting the payment OTP: the provider downloads and checks every image during this call, so a photo it cannot read is rejected while the customer can still retake it, rather than after they have paid. All five are required together — a partial set is rejected. The provider keeps the first set of photos it accepts for a vehicle, so a later upload for the same vehicle still returns 200 with <code>already_registered: true</code> and leaves the registered photos as they are. The quote_price_id must belong to a comprehensive quote. In the embedded flow, photos stored with Store vehicle photos for an embed session are registered by the embed itself; you do not call this endpoint.
+     */
+    public YasminaaiApiHttpResponse<PostQuoteRequestsIdAttachmentsResponse> uploadVehiclePhotos(
+            int id,
+            File front,
+            File back,
+            File right,
+            File left,
+            File chassis,
+            PostQuoteRequestsIdAttachmentsRequest request,
+            RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("quote-requests")
+                .addPathSegment(Integer.toString(id))
+                .addPathSegments("attachments");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        MultipartBody.Builder multipartBodyBuilder = new MultipartBody.Builder().setType(MultipartBody.FORM);
+        try {
+            multipartBodyBuilder.addFormDataPart("quote_price_id", request.getQuotePriceId());
+            String frontMimeType = Files.probeContentType(front.toPath());
+            MediaType frontMimeTypeMediaType = frontMimeType != null ? MediaType.parse(frontMimeType) : null;
+            multipartBodyBuilder.addFormDataPart(
+                    "front", front.getName(), RequestBody.create(front, frontMimeTypeMediaType));
+            String backMimeType = Files.probeContentType(back.toPath());
+            MediaType backMimeTypeMediaType = backMimeType != null ? MediaType.parse(backMimeType) : null;
+            multipartBodyBuilder.addFormDataPart(
+                    "back", back.getName(), RequestBody.create(back, backMimeTypeMediaType));
+            String rightMimeType = Files.probeContentType(right.toPath());
+            MediaType rightMimeTypeMediaType = rightMimeType != null ? MediaType.parse(rightMimeType) : null;
+            multipartBodyBuilder.addFormDataPart(
+                    "right", right.getName(), RequestBody.create(right, rightMimeTypeMediaType));
+            String leftMimeType = Files.probeContentType(left.toPath());
+            MediaType leftMimeTypeMediaType = leftMimeType != null ? MediaType.parse(leftMimeType) : null;
+            multipartBodyBuilder.addFormDataPart(
+                    "left", left.getName(), RequestBody.create(left, leftMimeTypeMediaType));
+            String chassisMimeType = Files.probeContentType(chassis.toPath());
+            MediaType chassisMimeTypeMediaType = chassisMimeType != null ? MediaType.parse(chassisMimeType) : null;
+            multipartBodyBuilder.addFormDataPart(
+                    "chassis", chassis.getName(), RequestBody.create(chassis, chassisMimeTypeMediaType));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl.build())
+                .method("POST", multipartBodyBuilder.build())
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json");
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new YasminaaiApiHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(
+                                responseBodyString, PostQuoteRequestsIdAttachmentsResponse.class),
+                        response);
+            }
+            try {
+                switch (response.code()) {
+                    case 401:
+                        throw new UnauthorizedError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UnauthorizedErrorBody.class),
+                                response);
+                    case 422:
+                        throw new UnprocessableEntityError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error

@@ -15,6 +15,8 @@ import com.yasminaai.api.errors.BadRequestError;
 import com.yasminaai.api.errors.UnauthorizedError;
 import com.yasminaai.api.resources.otps.requests.PostIssueOtpRequest;
 import com.yasminaai.api.resources.otps.requests.PostQuoteOtpRequest;
+import com.yasminaai.api.types.BadRequestErrorBody;
+import com.yasminaai.api.types.UnauthorizedErrorBody;
 import java.io.IOException;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
@@ -32,14 +34,14 @@ public class RawOtPsClient {
     }
 
     /**
-     * This endpoint sends a one-time password (OTP) to the provided email and phone number for quote verification. It should be called before creating a quote request.
+     * Sends a quote verification OTP to the provided email and phone number. The OTP remains valid for 8 hours and can be reused for multiple quote requests during that period. Requesting a new quote OTP invalidates the previous one.
      */
     public YasminaaiApiHttpResponse<Void> requestOtpForQuoteVerification(PostQuoteOtpRequest request) {
         return requestOtpForQuoteVerification(request, null);
     }
 
     /**
-     * This endpoint sends a one-time password (OTP) to the provided email and phone number for quote verification. It should be called before creating a quote request.
+     * Sends a quote verification OTP to the provided email and phone number. The OTP remains valid for 8 hours and can be reused for multiple quote requests during that period. Requesting a new quote OTP invalidates the previous one.
      */
     public YasminaaiApiHttpResponse<Void> requestOtpForQuoteVerification(
             PostQuoteOtpRequest request, RequestOptions requestOptions) {
@@ -79,10 +81,12 @@ public class RawOtPsClient {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, BadRequestErrorBody.class),
+                                response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UnauthorizedErrorBody.class),
+                                response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error
@@ -96,14 +100,14 @@ public class RawOtPsClient {
     }
 
     /**
-     * This endpoint sends a one-time password (OTP). It should be called before issuing a policy.
+     * Sends a separate policy issuance OTP. This OTP is valid for 15 minutes and must be submitted to POST /policies before it expires. The 8-hour quote OTP validity does not apply to policy issuance.
      */
     public YasminaaiApiHttpResponse<Void> requestOtpForIssuingPolicy(PostIssueOtpRequest request) {
         return requestOtpForIssuingPolicy(request, null);
     }
 
     /**
-     * This endpoint sends a one-time password (OTP). It should be called before issuing a policy.
+     * Sends a separate policy issuance OTP. This OTP is valid for 15 minutes and must be submitted to POST /policies before it expires. The 8-hour quote OTP validity does not apply to policy issuance.
      */
     public YasminaaiApiHttpResponse<Void> requestOtpForIssuingPolicy(
             PostIssueOtpRequest request, RequestOptions requestOptions) {
@@ -143,10 +147,12 @@ public class RawOtPsClient {
                 switch (response.code()) {
                     case 400:
                         throw new BadRequestError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, BadRequestErrorBody.class),
+                                response);
                     case 401:
                         throw new UnauthorizedError(
-                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, UnauthorizedErrorBody.class),
+                                response);
                 }
             } catch (JsonProcessingException ignored) {
                 // unable to map error response, throwing generic error

@@ -5,12 +5,15 @@ package com.yasminaai.api.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.yasminaai.api.core.Nullable;
+import com.yasminaai.api.core.NullableNonemptyFilter;
 import com.yasminaai.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,34 +54,61 @@ public final class QuotePrice {
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return Identifies the price the customer selected. Send it as <code>quote_price_id</code> to the Issue Policy OTP API, the Issue Policy API and the Upload Vehicle Photos API. It belongs to one quote only — it must be sent with the <code>quote_reference_id</code> of the quote it came from.
+     */
     @JsonProperty("quote_price_id")
     public Optional<String> getQuotePriceId() {
         return quotePriceId;
     }
 
-    @JsonProperty("deductible")
+    /**
+     * @return The excess in SAR that the customer pays out of pocket on each claim. <code>null</code> on TPL quotes, which have no deductible.
+     */
+    @JsonIgnore
     public Optional<Double> getDeductible() {
+        if (deductible == null) {
+            return Optional.empty();
+        }
         return deductible;
     }
 
+    /**
+     * @return Premium for this option in SAR, before VAT.
+     */
     @JsonProperty("subtotal")
     public Optional<Double> getSubtotal() {
         return subtotal;
     }
 
+    /**
+     * @return VAT rate applied to the premium, as a percentage.
+     */
     @JsonProperty("vat_percentage")
     public Optional<Double> getVatPercentage() {
         return vatPercentage;
     }
 
+    /**
+     * @return VAT amount in SAR for this option.
+     */
     @JsonProperty("vat")
     public Optional<Double> getVat() {
         return vat;
     }
 
+    /**
+     * @return <code>subtotal</code> + <code>vat</code>: what the customer pays for the cover itself. It does not include optional benefits — each paid benefit adds its own <code>amount</code> and <code>vat</code> on top.
+     */
     @JsonProperty("total")
     public Optional<Double> getTotal() {
         return total;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("deductible")
+    private Optional<Double> _getDeductible() {
+        return deductible;
     }
 
     @java.lang.Override
@@ -145,6 +175,9 @@ public final class QuotePrice {
             return this;
         }
 
+        /**
+         * <p>Identifies the price the customer selected. Send it as <code>quote_price_id</code> to the Issue Policy OTP API, the Issue Policy API and the Upload Vehicle Photos API. It belongs to one quote only — it must be sent with the <code>quote_reference_id</code> of the quote it came from.</p>
+         */
         @JsonSetter(value = "quote_price_id", nulls = Nulls.SKIP)
         public Builder quotePriceId(Optional<String> quotePriceId) {
             this.quotePriceId = quotePriceId;
@@ -156,6 +189,9 @@ public final class QuotePrice {
             return this;
         }
 
+        /**
+         * <p>The excess in SAR that the customer pays out of pocket on each claim. <code>null</code> on TPL quotes, which have no deductible.</p>
+         */
         @JsonSetter(value = "deductible", nulls = Nulls.SKIP)
         public Builder deductible(Optional<Double> deductible) {
             this.deductible = deductible;
@@ -167,6 +203,20 @@ public final class QuotePrice {
             return this;
         }
 
+        public Builder deductible(Nullable<Double> deductible) {
+            if (deductible.isNull()) {
+                this.deductible = null;
+            } else if (deductible.isEmpty()) {
+                this.deductible = Optional.empty();
+            } else {
+                this.deductible = Optional.of(deductible.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Premium for this option in SAR, before VAT.</p>
+         */
         @JsonSetter(value = "subtotal", nulls = Nulls.SKIP)
         public Builder subtotal(Optional<Double> subtotal) {
             this.subtotal = subtotal;
@@ -178,6 +228,9 @@ public final class QuotePrice {
             return this;
         }
 
+        /**
+         * <p>VAT rate applied to the premium, as a percentage.</p>
+         */
         @JsonSetter(value = "vat_percentage", nulls = Nulls.SKIP)
         public Builder vatPercentage(Optional<Double> vatPercentage) {
             this.vatPercentage = vatPercentage;
@@ -189,6 +242,9 @@ public final class QuotePrice {
             return this;
         }
 
+        /**
+         * <p>VAT amount in SAR for this option.</p>
+         */
         @JsonSetter(value = "vat", nulls = Nulls.SKIP)
         public Builder vat(Optional<Double> vat) {
             this.vat = vat;
@@ -200,6 +256,9 @@ public final class QuotePrice {
             return this;
         }
 
+        /**
+         * <p><code>subtotal</code> + <code>vat</code>: what the customer pays for the cover itself. It does not include optional benefits — each paid benefit adds its own <code>amount</code> and <code>vat</code> on top.</p>
+         */
         @JsonSetter(value = "total", nulls = Nulls.SKIP)
         public Builder total(Optional<Double> total) {
             this.total = total;

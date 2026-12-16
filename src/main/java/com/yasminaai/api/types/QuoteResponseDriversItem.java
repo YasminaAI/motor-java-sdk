@@ -40,7 +40,7 @@ public final class QuoteResponseDriversItem {
     }
 
     /**
-     * @return Driver's national ID (10 digits starting with 1, 2, or 7)
+     * @return Driver's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.
      */
     @JsonProperty("owner_id")
     public Optional<String> getOwnerId() {
@@ -48,7 +48,7 @@ public final class QuoteResponseDriversItem {
     }
 
     /**
-     * @return Driver's birthdate in YYYY-MM-DD format
+     * @return Driver's birthdate in YYYY-MM-DD format, echoed from the request. Hijri for a national ID (starts with 1), Gregorian for an Iqama ID (starts with 2).
      */
     @JsonProperty("birthdate")
     public Optional<String> getBirthdate() {
@@ -115,7 +115,7 @@ public final class QuoteResponseDriversItem {
         }
 
         /**
-         * <p>Driver's national ID (10 digits starting with 1, 2, or 7)</p>
+         * <p>Driver's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits.</p>
          */
         @JsonSetter(value = "owner_id", nulls = Nulls.SKIP)
         public Builder ownerId(Optional<String> ownerId) {
@@ -129,7 +129,7 @@ public final class QuoteResponseDriversItem {
         }
 
         /**
-         * <p>Driver's birthdate in YYYY-MM-DD format</p>
+         * <p>Driver's birthdate in YYYY-MM-DD format, echoed from the request. Hijri for a national ID (starts with 1), Gregorian for an Iqama ID (starts with 2).</p>
          */
         @JsonSetter(value = "birthdate", nulls = Nulls.SKIP)
         public Builder birthdate(Optional<String> birthdate) {

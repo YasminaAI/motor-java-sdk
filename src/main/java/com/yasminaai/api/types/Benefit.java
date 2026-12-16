@@ -58,16 +58,25 @@ public final class Benefit {
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return Identifies this benefit on this quote. Send the IDs of the paid benefits the customer selected as the <code>benefits</code> array when issuing. The same benefit on another provider's quote has a different ID.
+     */
     @JsonProperty("quote_benefit_id")
     public Optional<String> getQuoteBenefitId() {
         return quoteBenefitId;
     }
 
+    /**
+     * @return The provider's benefit code. Stable across quote requests, so it is the right key for mapping benefits to your own copy and icons, or for remembering a customer's preferences.
+     */
     @JsonProperty("id")
     public Optional<String> getId() {
         return id;
     }
 
+    /**
+     * @return English name of the benefit.
+     */
     @JsonProperty("name")
     public Optional<String> getName() {
         return name;
@@ -81,16 +90,25 @@ public final class Benefit {
         return nameAr;
     }
 
+    /**
+     * @return Price of the benefit in SAR, excluding VAT. <code>0</code> means the benefit is included with the cover at no extra cost.
+     */
     @JsonProperty("amount")
     public Optional<Double> getAmount() {
         return amount;
     }
 
+    /**
+     * @return VAT on <code>amount</code>, in SAR. <code>0</code> for included benefits.
+     */
     @JsonProperty("vat")
     public Optional<Double> getVat() {
         return vat;
     }
 
+    /**
+     * @return Provider link to the benefit's terms, when one is supplied. Usually <code>null</code>.
+     */
     @JsonIgnore
     public Optional<String> getUrl() {
         if (url == null) {
@@ -172,6 +190,9 @@ public final class Benefit {
             return this;
         }
 
+        /**
+         * <p>Identifies this benefit on this quote. Send the IDs of the paid benefits the customer selected as the <code>benefits</code> array when issuing. The same benefit on another provider's quote has a different ID.</p>
+         */
         @JsonSetter(value = "quote_benefit_id", nulls = Nulls.SKIP)
         public Builder quoteBenefitId(Optional<String> quoteBenefitId) {
             this.quoteBenefitId = quoteBenefitId;
@@ -183,6 +204,9 @@ public final class Benefit {
             return this;
         }
 
+        /**
+         * <p>The provider's benefit code. Stable across quote requests, so it is the right key for mapping benefits to your own copy and icons, or for remembering a customer's preferences.</p>
+         */
         @JsonSetter(value = "id", nulls = Nulls.SKIP)
         public Builder id(Optional<String> id) {
             this.id = id;
@@ -194,6 +218,9 @@ public final class Benefit {
             return this;
         }
 
+        /**
+         * <p>English name of the benefit.</p>
+         */
         @JsonSetter(value = "name", nulls = Nulls.SKIP)
         public Builder name(Optional<String> name) {
             this.name = name;
@@ -219,6 +246,9 @@ public final class Benefit {
             return this;
         }
 
+        /**
+         * <p>Price of the benefit in SAR, excluding VAT. <code>0</code> means the benefit is included with the cover at no extra cost.</p>
+         */
         @JsonSetter(value = "amount", nulls = Nulls.SKIP)
         public Builder amount(Optional<Double> amount) {
             this.amount = amount;
@@ -230,6 +260,9 @@ public final class Benefit {
             return this;
         }
 
+        /**
+         * <p>VAT on <code>amount</code>, in SAR. <code>0</code> for included benefits.</p>
+         */
         @JsonSetter(value = "vat", nulls = Nulls.SKIP)
         public Builder vat(Optional<Double> vat) {
             this.vat = vat;
@@ -241,6 +274,9 @@ public final class Benefit {
             return this;
         }
 
+        /**
+         * <p>Provider link to the benefit's terms, when one is supplied. Usually <code>null</code>.</p>
+         */
         @JsonSetter(value = "url", nulls = Nulls.SKIP)
         public Builder url(Optional<String> url) {
             this.url = url;

@@ -51,7 +51,7 @@ public final class PostQuoteOtpRequest {
     }
 
     /**
-     * @return National ID or Iqama ID of the car owner (10 digits)
+     * @return National ID or Iqama ID of the car owner (10 digits). For a company buyer, the authorized person's ID: they receive and enter the code.
      */
     @JsonProperty("owner_id")
     public String getOwnerId() {
@@ -105,7 +105,7 @@ public final class PostQuoteOtpRequest {
 
     public interface OwnerIdStage {
         /**
-         * <p>National ID or Iqama ID of the car owner (10 digits)</p>
+         * <p>National ID or Iqama ID of the car owner (10 digits). For a company buyer, the authorized person's ID: they receive and enter the code.</p>
          */
         _FinalStage ownerId(@NotNull String ownerId);
     }
@@ -164,8 +164,8 @@ public final class PostQuoteOtpRequest {
         }
 
         /**
-         * <p>National ID or Iqama ID of the car owner (10 digits)</p>
-         * <p>National ID or Iqama ID of the car owner (10 digits)</p>
+         * <p>National ID or Iqama ID of the car owner (10 digits). For a company buyer, the authorized person's ID: they receive and enter the code.</p>
+         * <p>National ID or Iqama ID of the car owner (10 digits). For a company buyer, the authorized person's ID: they receive and enter the code.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

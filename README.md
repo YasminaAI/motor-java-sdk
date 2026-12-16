@@ -1,6 +1,6 @@
 # Yasminaai Java Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FYasminaAI%2Fmotor-java-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Yasminaai%2FJava)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.yasminaai/motor-java)](https://central.sonatype.com/artifact/io.github.yasminaai/motor-java)
 
 The Yasminaai Java library provides convenient access to the Yasminaai APIs from Java.
@@ -29,7 +29,7 @@ Add the dependency in your `build.gradle` file:
 
 ```groovy
 dependencies {
-  implementation 'io.github.yasminaai:motor-java:0.1.0'
+  implementation 'io.github.yasminaai:motor-java:0.1.1'
 }
 ```
 
@@ -41,13 +41,13 @@ Add the dependency in your `pom.xml` file:
 <dependency>
   <groupId>io.github.yasminaai</groupId>
   <artifactId>motor-java</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/YasminaAI/motor-java-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -58,6 +58,9 @@ package com.example.usage;
 
 import com.yasminaai.api.YasminaaiApiClient;
 import com.yasminaai.api.resources.quotes.requests.PostQuoteRequestsRequest;
+import com.yasminaai.api.resources.quotes.types.PostQuoteRequestsRequestDriversItem;
+import java.util.Arrays;
+import java.util.Optional;
 
 public class Example {
     public static void main(String[] args) {
@@ -69,11 +72,27 @@ public class Example {
         client.quotes().requestQuotes(
             PostQuoteRequestsRequest
                 .builder()
-                .otp("123456")
-                .ownerId("owner_id")
-                .phone("phone")
-                .birthdate("2023-01-15")
-                .carEstimatedCost(1.1)
+                .otp("1234")
+                .ownerId("7001234567")
+                .email("fleet@example.com")
+                .phone("0500000000")
+                .carEstimatedCost(45000.0)
+                .authorizedPersonId("1012345678")
+                .carSequenceNumber("123456789")
+                .isOwnershipTransfer(false)
+                .carModelYear(2024)
+                .drivers(
+                    Optional.of(
+                        Arrays.asList(
+                            PostQuoteRequestsRequestDriversItem
+                                .builder()
+                                .ownerId("2345678901")
+                                .birthdate("1990-03-15")
+                                .drivingPercentage(100)
+                                .build()
+                        )
+                    )
+                )
                 .build()
         );
     }

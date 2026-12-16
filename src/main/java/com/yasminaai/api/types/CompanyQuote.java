@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.yasminaai.api.core.ObjectMappers;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,9 +22,17 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = CompanyQuote.Builder.class)
 public final class CompanyQuote {
+    private final Optional<String> quoteReferenceId;
+
     private final Optional<String> companyName;
 
     private final Optional<String> companyNameAr;
+
+    private final Optional<String> companyLogoUrl;
+
+    private final Optional<String> squareCompanyLogoUrl;
+
+    private final Optional<String> companyLogo;
 
     private final Optional<CompanyQuoteType> type;
 
@@ -31,9 +40,11 @@ public final class CompanyQuote {
 
     private final Optional<String> insuranceTypeDisplayAr;
 
-    private final Optional<String> companyLogoUrl;
+    private final Optional<String> fixType;
 
-    private final Optional<String> squareCompanyLogoUrl;
+    private final Optional<Double> vehicleEstimatedValue;
+
+    private final Optional<OffsetDateTime> quoteExpiryDate;
 
     private final Optional<List<QuotePrice>> prices;
 
@@ -42,35 +53,56 @@ public final class CompanyQuote {
     private final Map<String, Object> additionalProperties;
 
     private CompanyQuote(
+            Optional<String> quoteReferenceId,
             Optional<String> companyName,
             Optional<String> companyNameAr,
+            Optional<String> companyLogoUrl,
+            Optional<String> squareCompanyLogoUrl,
+            Optional<String> companyLogo,
             Optional<CompanyQuoteType> type,
             Optional<String> insuranceTypeDisplay,
             Optional<String> insuranceTypeDisplayAr,
-            Optional<String> companyLogoUrl,
-            Optional<String> squareCompanyLogoUrl,
+            Optional<String> fixType,
+            Optional<Double> vehicleEstimatedValue,
+            Optional<OffsetDateTime> quoteExpiryDate,
             Optional<List<QuotePrice>> prices,
             Optional<List<Benefit>> benefits,
             Map<String, Object> additionalProperties) {
+        this.quoteReferenceId = quoteReferenceId;
         this.companyName = companyName;
         this.companyNameAr = companyNameAr;
+        this.companyLogoUrl = companyLogoUrl;
+        this.squareCompanyLogoUrl = squareCompanyLogoUrl;
+        this.companyLogo = companyLogo;
         this.type = type;
         this.insuranceTypeDisplay = insuranceTypeDisplay;
         this.insuranceTypeDisplayAr = insuranceTypeDisplayAr;
-        this.companyLogoUrl = companyLogoUrl;
-        this.squareCompanyLogoUrl = squareCompanyLogoUrl;
+        this.fixType = fixType;
+        this.vehicleEstimatedValue = vehicleEstimatedValue;
+        this.quoteExpiryDate = quoteExpiryDate;
         this.prices = prices;
         this.benefits = benefits;
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return The provider's identifier for this offer. Send it as <code>quote_reference_id</code> to the Issue Policy OTP API and the Issue Policy API. It is unique per offer, not per company.
+     */
+    @JsonProperty("quote_reference_id")
+    public Optional<String> getQuoteReferenceId() {
+        return quoteReferenceId;
+    }
+
+    /**
+     * @return English name of the insurance company.
+     */
     @JsonProperty("company_name")
     public Optional<String> getCompanyName() {
         return companyName;
     }
 
     /**
-     * @return Arabic name of the insurance company. Use this field instead of <code>company_name</code> when rendering Arabic UIs.
+     * @return Arabic name of the insurance company. Use this field instead of <code>company_name</code> when rendering Arabic UIs. Falls back to the English name for companies that are not yet mapped.
      */
     @JsonProperty("company_name_ar")
     public Optional<String> getCompanyNameAr() {
@@ -78,31 +110,7 @@ public final class CompanyQuote {
     }
 
     /**
-     * @return Normalised insurance category used to group and filter quotes. Always one of <code>TPL</code>, <code>TPL +</code>, or <code>Comprehensive</code>.
-     */
-    @JsonProperty("type")
-    public Optional<CompanyQuoteType> getType() {
-        return type;
-    }
-
-    /**
-     * @return The insurance type label exactly as the insurance provider intends it to be displayed. While <code>type</code> normalises all non-TPL / non-Comprehensive values into <code>TPL +</code>, this field preserves the original provider string (e.g. &quot;TPL Plus&quot;, &quot;Third Party Plus&quot;) and should be shown in the UI wherever the provider's own wording is preferred.
-     */
-    @JsonProperty("insurance_type_display")
-    public Optional<String> getInsuranceTypeDisplay() {
-        return insuranceTypeDisplay;
-    }
-
-    /**
-     * @return Arabic translation of <code>insurance_type_display</code>. Use this field for Arabic UIs. Falls back to the English value for provider-specific types that do not have a translation.
-     */
-    @JsonProperty("insurance_type_display_ar")
-    public Optional<String> getInsuranceTypeDisplayAr() {
-        return insuranceTypeDisplayAr;
-    }
-
-    /**
-     * @return CDN URL for the insurance company's logo.
+     * @return Absolute CDN URL of the company's wide logo, for quote cards. Empty string when no logo is on file. The CDN host differs between sandbox and production — render the URL as returned rather than rebuilding it.
      */
     @JsonProperty("company_logo_url")
     public Optional<String> getCompanyLogoUrl() {
@@ -110,18 +118,80 @@ public final class CompanyQuote {
     }
 
     /**
-     * @return CDN URL for the insurance company's square logo.
+     * @return Absolute CDN URL of the company's square logo, for avatars and list rows. Empty string when none is on file.
      */
     @JsonProperty("square_company_logo_url")
     public Optional<String> getSquareCompanyLogoUrl() {
         return squareCompanyLogoUrl;
     }
 
+    /**
+     * @return Deprecated. A path relative to Yasmina's own web app rather than a usable URL. Kept for backward compatibility — use <code>company_logo_url</code>.
+     */
+    @JsonProperty("company_logo")
+    public Optional<String> getCompanyLogo() {
+        return companyLogo;
+    }
+
+    /**
+     * @return Normalised cover category, and the field to filter and group on. <code>Comprehensive</code> covers the customer's own vehicle as well as third parties, <code>TPL</code> is third-party liability only, and <code>TPL +</code> covers every enhanced third-party product regardless of what the provider calls it.
+     */
+    @JsonProperty("type")
+    public Optional<CompanyQuoteType> getType() {
+        return type;
+    }
+
+    /**
+     * @return The provider's own wording for the product, unnormalised (e.g. &quot;TPL Plus&quot;, &quot;TPL + OD&quot;, &quot;Wafi Smart&quot;). Show this to the customer; filter on <code>type</code>.
+     */
+    @JsonProperty("insurance_type_display")
+    public Optional<String> getInsuranceTypeDisplay() {
+        return insuranceTypeDisplay;
+    }
+
+    /**
+     * @return Arabic translation of <code>insurance_type_display</code>. Use this field for Arabic UIs. Falls back to the English value for provider-specific products that do not have a translation.
+     */
+    @JsonProperty("insurance_type_display_ar")
+    public Optional<String> getInsuranceTypeDisplayAr() {
+        return insuranceTypeDisplayAr;
+    }
+
+    /**
+     * @return Where a claim is repaired: <code>Agency</code> (the manufacturer's authorised dealer, more expensive) or <code>workshop</code> (an approved independent garage). Empty on TPL quotes, which carry no own-damage repair. This is the usual reason two quotes from the same company differ in price.
+     */
+    @JsonProperty("fix_type")
+    public Optional<String> getFixType() {
+        return fixType;
+    }
+
+    /**
+     * @return The vehicle value this quote was priced against, in SAR — the provider's own valuation, falling back to the <code>car_estimated_cost</code> you sent when the provider does not return one. On Comprehensive quotes it is the ceiling of an own-damage payout.
+     */
+    @JsonProperty("vehicle_estimated_value")
+    public Optional<Double> getVehicleEstimatedValue() {
+        return vehicleEstimatedValue;
+    }
+
+    /**
+     * @return When the provider's offer lapses. Validity varies by provider and product, from days to months. After this moment the offer can no longer be issued — request fresh quotes instead of replaying a stored response.
+     */
+    @JsonProperty("quote_expiry_date")
+    public Optional<OffsetDateTime> getQuoteExpiryDate() {
+        return quoteExpiryDate;
+    }
+
+    /**
+     * @return The price options for this quote, one per deductible.
+     */
     @JsonProperty("prices")
     public Optional<List<QuotePrice>> getPrices() {
         return prices;
     }
 
+    /**
+     * @return The benefits attached to this quote, both the ones included in the cover (<code>amount</code> = 0) and the optional paid extras (<code>amount</code> &gt; 0).
+     */
     @JsonProperty("benefits")
     public Optional<List<Benefit>> getBenefits() {
         return benefits;
@@ -139,13 +209,18 @@ public final class CompanyQuote {
     }
 
     private boolean equalTo(CompanyQuote other) {
-        return companyName.equals(other.companyName)
+        return quoteReferenceId.equals(other.quoteReferenceId)
+                && companyName.equals(other.companyName)
                 && companyNameAr.equals(other.companyNameAr)
+                && companyLogoUrl.equals(other.companyLogoUrl)
+                && squareCompanyLogoUrl.equals(other.squareCompanyLogoUrl)
+                && companyLogo.equals(other.companyLogo)
                 && type.equals(other.type)
                 && insuranceTypeDisplay.equals(other.insuranceTypeDisplay)
                 && insuranceTypeDisplayAr.equals(other.insuranceTypeDisplayAr)
-                && companyLogoUrl.equals(other.companyLogoUrl)
-                && squareCompanyLogoUrl.equals(other.squareCompanyLogoUrl)
+                && fixType.equals(other.fixType)
+                && vehicleEstimatedValue.equals(other.vehicleEstimatedValue)
+                && quoteExpiryDate.equals(other.quoteExpiryDate)
                 && prices.equals(other.prices)
                 && benefits.equals(other.benefits);
     }
@@ -153,13 +228,18 @@ public final class CompanyQuote {
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
+                this.quoteReferenceId,
                 this.companyName,
                 this.companyNameAr,
+                this.companyLogoUrl,
+                this.squareCompanyLogoUrl,
+                this.companyLogo,
                 this.type,
                 this.insuranceTypeDisplay,
                 this.insuranceTypeDisplayAr,
-                this.companyLogoUrl,
-                this.squareCompanyLogoUrl,
+                this.fixType,
+                this.vehicleEstimatedValue,
+                this.quoteExpiryDate,
                 this.prices,
                 this.benefits);
     }
@@ -175,9 +255,17 @@ public final class CompanyQuote {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
+        private Optional<String> quoteReferenceId = Optional.empty();
+
         private Optional<String> companyName = Optional.empty();
 
         private Optional<String> companyNameAr = Optional.empty();
+
+        private Optional<String> companyLogoUrl = Optional.empty();
+
+        private Optional<String> squareCompanyLogoUrl = Optional.empty();
+
+        private Optional<String> companyLogo = Optional.empty();
 
         private Optional<CompanyQuoteType> type = Optional.empty();
 
@@ -185,9 +273,11 @@ public final class CompanyQuote {
 
         private Optional<String> insuranceTypeDisplayAr = Optional.empty();
 
-        private Optional<String> companyLogoUrl = Optional.empty();
+        private Optional<String> fixType = Optional.empty();
 
-        private Optional<String> squareCompanyLogoUrl = Optional.empty();
+        private Optional<Double> vehicleEstimatedValue = Optional.empty();
+
+        private Optional<OffsetDateTime> quoteExpiryDate = Optional.empty();
 
         private Optional<List<QuotePrice>> prices = Optional.empty();
 
@@ -199,18 +289,40 @@ public final class CompanyQuote {
         private Builder() {}
 
         public Builder from(CompanyQuote other) {
+            quoteReferenceId(other.getQuoteReferenceId());
             companyName(other.getCompanyName());
             companyNameAr(other.getCompanyNameAr());
+            companyLogoUrl(other.getCompanyLogoUrl());
+            squareCompanyLogoUrl(other.getSquareCompanyLogoUrl());
+            companyLogo(other.getCompanyLogo());
             type(other.getType());
             insuranceTypeDisplay(other.getInsuranceTypeDisplay());
             insuranceTypeDisplayAr(other.getInsuranceTypeDisplayAr());
-            companyLogoUrl(other.getCompanyLogoUrl());
-            squareCompanyLogoUrl(other.getSquareCompanyLogoUrl());
+            fixType(other.getFixType());
+            vehicleEstimatedValue(other.getVehicleEstimatedValue());
+            quoteExpiryDate(other.getQuoteExpiryDate());
             prices(other.getPrices());
             benefits(other.getBenefits());
             return this;
         }
 
+        /**
+         * <p>The provider's identifier for this offer. Send it as <code>quote_reference_id</code> to the Issue Policy OTP API and the Issue Policy API. It is unique per offer, not per company.</p>
+         */
+        @JsonSetter(value = "quote_reference_id", nulls = Nulls.SKIP)
+        public Builder quoteReferenceId(Optional<String> quoteReferenceId) {
+            this.quoteReferenceId = quoteReferenceId;
+            return this;
+        }
+
+        public Builder quoteReferenceId(String quoteReferenceId) {
+            this.quoteReferenceId = Optional.ofNullable(quoteReferenceId);
+            return this;
+        }
+
+        /**
+         * <p>English name of the insurance company.</p>
+         */
         @JsonSetter(value = "company_name", nulls = Nulls.SKIP)
         public Builder companyName(Optional<String> companyName) {
             this.companyName = companyName;
@@ -223,7 +335,7 @@ public final class CompanyQuote {
         }
 
         /**
-         * <p>Arabic name of the insurance company. Use this field instead of <code>company_name</code> when rendering Arabic UIs.</p>
+         * <p>Arabic name of the insurance company. Use this field instead of <code>company_name</code> when rendering Arabic UIs. Falls back to the English name for companies that are not yet mapped.</p>
          */
         @JsonSetter(value = "company_name_ar", nulls = Nulls.SKIP)
         public Builder companyNameAr(Optional<String> companyNameAr) {
@@ -237,49 +349,7 @@ public final class CompanyQuote {
         }
 
         /**
-         * <p>Normalised insurance category used to group and filter quotes. Always one of <code>TPL</code>, <code>TPL +</code>, or <code>Comprehensive</code>.</p>
-         */
-        @JsonSetter(value = "type", nulls = Nulls.SKIP)
-        public Builder type(Optional<CompanyQuoteType> type) {
-            this.type = type;
-            return this;
-        }
-
-        public Builder type(CompanyQuoteType type) {
-            this.type = Optional.ofNullable(type);
-            return this;
-        }
-
-        /**
-         * <p>The insurance type label exactly as the insurance provider intends it to be displayed. While <code>type</code> normalises all non-TPL / non-Comprehensive values into <code>TPL +</code>, this field preserves the original provider string (e.g. &quot;TPL Plus&quot;, &quot;Third Party Plus&quot;) and should be shown in the UI wherever the provider's own wording is preferred.</p>
-         */
-        @JsonSetter(value = "insurance_type_display", nulls = Nulls.SKIP)
-        public Builder insuranceTypeDisplay(Optional<String> insuranceTypeDisplay) {
-            this.insuranceTypeDisplay = insuranceTypeDisplay;
-            return this;
-        }
-
-        public Builder insuranceTypeDisplay(String insuranceTypeDisplay) {
-            this.insuranceTypeDisplay = Optional.ofNullable(insuranceTypeDisplay);
-            return this;
-        }
-
-        /**
-         * <p>Arabic translation of <code>insurance_type_display</code>. Use this field for Arabic UIs. Falls back to the English value for provider-specific types that do not have a translation.</p>
-         */
-        @JsonSetter(value = "insurance_type_display_ar", nulls = Nulls.SKIP)
-        public Builder insuranceTypeDisplayAr(Optional<String> insuranceTypeDisplayAr) {
-            this.insuranceTypeDisplayAr = insuranceTypeDisplayAr;
-            return this;
-        }
-
-        public Builder insuranceTypeDisplayAr(String insuranceTypeDisplayAr) {
-            this.insuranceTypeDisplayAr = Optional.ofNullable(insuranceTypeDisplayAr);
-            return this;
-        }
-
-        /**
-         * <p>CDN URL for the insurance company's logo.</p>
+         * <p>Absolute CDN URL of the company's wide logo, for quote cards. Empty string when no logo is on file. The CDN host differs between sandbox and production — render the URL as returned rather than rebuilding it.</p>
          */
         @JsonSetter(value = "company_logo_url", nulls = Nulls.SKIP)
         public Builder companyLogoUrl(Optional<String> companyLogoUrl) {
@@ -293,7 +363,7 @@ public final class CompanyQuote {
         }
 
         /**
-         * <p>CDN URL for the insurance company's square logo.</p>
+         * <p>Absolute CDN URL of the company's square logo, for avatars and list rows. Empty string when none is on file.</p>
          */
         @JsonSetter(value = "square_company_logo_url", nulls = Nulls.SKIP)
         public Builder squareCompanyLogoUrl(Optional<String> squareCompanyLogoUrl) {
@@ -306,6 +376,107 @@ public final class CompanyQuote {
             return this;
         }
 
+        /**
+         * <p>Deprecated. A path relative to Yasmina's own web app rather than a usable URL. Kept for backward compatibility — use <code>company_logo_url</code>.</p>
+         */
+        @JsonSetter(value = "company_logo", nulls = Nulls.SKIP)
+        public Builder companyLogo(Optional<String> companyLogo) {
+            this.companyLogo = companyLogo;
+            return this;
+        }
+
+        public Builder companyLogo(String companyLogo) {
+            this.companyLogo = Optional.ofNullable(companyLogo);
+            return this;
+        }
+
+        /**
+         * <p>Normalised cover category, and the field to filter and group on. <code>Comprehensive</code> covers the customer's own vehicle as well as third parties, <code>TPL</code> is third-party liability only, and <code>TPL +</code> covers every enhanced third-party product regardless of what the provider calls it.</p>
+         */
+        @JsonSetter(value = "type", nulls = Nulls.SKIP)
+        public Builder type(Optional<CompanyQuoteType> type) {
+            this.type = type;
+            return this;
+        }
+
+        public Builder type(CompanyQuoteType type) {
+            this.type = Optional.ofNullable(type);
+            return this;
+        }
+
+        /**
+         * <p>The provider's own wording for the product, unnormalised (e.g. &quot;TPL Plus&quot;, &quot;TPL + OD&quot;, &quot;Wafi Smart&quot;). Show this to the customer; filter on <code>type</code>.</p>
+         */
+        @JsonSetter(value = "insurance_type_display", nulls = Nulls.SKIP)
+        public Builder insuranceTypeDisplay(Optional<String> insuranceTypeDisplay) {
+            this.insuranceTypeDisplay = insuranceTypeDisplay;
+            return this;
+        }
+
+        public Builder insuranceTypeDisplay(String insuranceTypeDisplay) {
+            this.insuranceTypeDisplay = Optional.ofNullable(insuranceTypeDisplay);
+            return this;
+        }
+
+        /**
+         * <p>Arabic translation of <code>insurance_type_display</code>. Use this field for Arabic UIs. Falls back to the English value for provider-specific products that do not have a translation.</p>
+         */
+        @JsonSetter(value = "insurance_type_display_ar", nulls = Nulls.SKIP)
+        public Builder insuranceTypeDisplayAr(Optional<String> insuranceTypeDisplayAr) {
+            this.insuranceTypeDisplayAr = insuranceTypeDisplayAr;
+            return this;
+        }
+
+        public Builder insuranceTypeDisplayAr(String insuranceTypeDisplayAr) {
+            this.insuranceTypeDisplayAr = Optional.ofNullable(insuranceTypeDisplayAr);
+            return this;
+        }
+
+        /**
+         * <p>Where a claim is repaired: <code>Agency</code> (the manufacturer's authorised dealer, more expensive) or <code>workshop</code> (an approved independent garage). Empty on TPL quotes, which carry no own-damage repair. This is the usual reason two quotes from the same company differ in price.</p>
+         */
+        @JsonSetter(value = "fix_type", nulls = Nulls.SKIP)
+        public Builder fixType(Optional<String> fixType) {
+            this.fixType = fixType;
+            return this;
+        }
+
+        public Builder fixType(String fixType) {
+            this.fixType = Optional.ofNullable(fixType);
+            return this;
+        }
+
+        /**
+         * <p>The vehicle value this quote was priced against, in SAR — the provider's own valuation, falling back to the <code>car_estimated_cost</code> you sent when the provider does not return one. On Comprehensive quotes it is the ceiling of an own-damage payout.</p>
+         */
+        @JsonSetter(value = "vehicle_estimated_value", nulls = Nulls.SKIP)
+        public Builder vehicleEstimatedValue(Optional<Double> vehicleEstimatedValue) {
+            this.vehicleEstimatedValue = vehicleEstimatedValue;
+            return this;
+        }
+
+        public Builder vehicleEstimatedValue(Double vehicleEstimatedValue) {
+            this.vehicleEstimatedValue = Optional.ofNullable(vehicleEstimatedValue);
+            return this;
+        }
+
+        /**
+         * <p>When the provider's offer lapses. Validity varies by provider and product, from days to months. After this moment the offer can no longer be issued — request fresh quotes instead of replaying a stored response.</p>
+         */
+        @JsonSetter(value = "quote_expiry_date", nulls = Nulls.SKIP)
+        public Builder quoteExpiryDate(Optional<OffsetDateTime> quoteExpiryDate) {
+            this.quoteExpiryDate = quoteExpiryDate;
+            return this;
+        }
+
+        public Builder quoteExpiryDate(OffsetDateTime quoteExpiryDate) {
+            this.quoteExpiryDate = Optional.ofNullable(quoteExpiryDate);
+            return this;
+        }
+
+        /**
+         * <p>The price options for this quote, one per deductible.</p>
+         */
         @JsonSetter(value = "prices", nulls = Nulls.SKIP)
         public Builder prices(Optional<List<QuotePrice>> prices) {
             this.prices = prices;
@@ -317,6 +488,9 @@ public final class CompanyQuote {
             return this;
         }
 
+        /**
+         * <p>The benefits attached to this quote, both the ones included in the cover (<code>amount</code> = 0) and the optional paid extras (<code>amount</code> &gt; 0).</p>
+         */
         @JsonSetter(value = "benefits", nulls = Nulls.SKIP)
         public Builder benefits(Optional<List<Benefit>> benefits) {
             this.benefits = benefits;
@@ -330,13 +504,18 @@ public final class CompanyQuote {
 
         public CompanyQuote build() {
             return new CompanyQuote(
+                    quoteReferenceId,
                     companyName,
                     companyNameAr,
+                    companyLogoUrl,
+                    squareCompanyLogoUrl,
+                    companyLogo,
                     type,
                     insuranceTypeDisplay,
                     insuranceTypeDisplayAr,
-                    companyLogoUrl,
-                    squareCompanyLogoUrl,
+                    fixType,
+                    vehicleEstimatedValue,
+                    quoteExpiryDate,
                     prices,
                     benefits,
                     additionalProperties);

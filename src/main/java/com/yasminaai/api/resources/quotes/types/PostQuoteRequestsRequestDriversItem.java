@@ -36,7 +36,7 @@ public final class PostQuoteRequestsRequestDriversItem {
     }
 
     /**
-     * @return Driver's national ID. Must be 10 digits starting with 1, 2, or 7.
+     * @return Driver's national ID (starts with 1 for Saudi nationals) or Iqama ID (starts with 2 for residents). Must be exactly 10 digits.
      */
     @JsonProperty("owner_id")
     public String getOwnerId() {
@@ -44,7 +44,7 @@ public final class PostQuoteRequestsRequestDriversItem {
     }
 
     /**
-     * @return Driver's birthdate in YYYY-MM-DD format.
+     * @return Driver's birthdate in YYYY-MM-DD format. The calendar follows this driver's own ID, not the owner's: for a national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1410-06-18; for an Iqama ID (starts with 2) give a Gregorian date. A Gregorian year sent for a Saudi ID is rejected as a date in the future.
      */
     @JsonProperty("birthdate")
     public String getBirthdate() {
@@ -93,7 +93,7 @@ public final class PostQuoteRequestsRequestDriversItem {
 
     public interface OwnerIdStage {
         /**
-         * <p>Driver's national ID. Must be 10 digits starting with 1, 2, or 7.</p>
+         * <p>Driver's national ID (starts with 1 for Saudi nationals) or Iqama ID (starts with 2 for residents). Must be exactly 10 digits.</p>
          */
         BirthdateStage ownerId(@NotNull String ownerId);
 
@@ -102,7 +102,7 @@ public final class PostQuoteRequestsRequestDriversItem {
 
     public interface BirthdateStage {
         /**
-         * <p>Driver's birthdate in YYYY-MM-DD format.</p>
+         * <p>Driver's birthdate in YYYY-MM-DD format. The calendar follows this driver's own ID, not the owner's: for a national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1410-06-18; for an Iqama ID (starts with 2) give a Gregorian date. A Gregorian year sent for a Saudi ID is rejected as a date in the future.</p>
          */
         DrivingPercentageStage birthdate(@NotNull String birthdate);
     }
@@ -144,8 +144,8 @@ public final class PostQuoteRequestsRequestDriversItem {
         }
 
         /**
-         * <p>Driver's national ID. Must be 10 digits starting with 1, 2, or 7.</p>
-         * <p>Driver's national ID. Must be 10 digits starting with 1, 2, or 7.</p>
+         * <p>Driver's national ID (starts with 1 for Saudi nationals) or Iqama ID (starts with 2 for residents). Must be exactly 10 digits.</p>
+         * <p>Driver's national ID (starts with 1 for Saudi nationals) or Iqama ID (starts with 2 for residents). Must be exactly 10 digits.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -156,8 +156,8 @@ public final class PostQuoteRequestsRequestDriversItem {
         }
 
         /**
-         * <p>Driver's birthdate in YYYY-MM-DD format.</p>
-         * <p>Driver's birthdate in YYYY-MM-DD format.</p>
+         * <p>Driver's birthdate in YYYY-MM-DD format. The calendar follows this driver's own ID, not the owner's: for a national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1410-06-18; for an Iqama ID (starts with 2) give a Gregorian date. A Gregorian year sent for a Saudi ID is rejected as a date in the future.</p>
+         * <p>Driver's birthdate in YYYY-MM-DD format. The calendar follows this driver's own ID, not the owner's: for a national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1410-06-18; for an Iqama ID (starts with 2) give a Gregorian date. A Gregorian year sent for a Saudi ID is rejected as a date in the future.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

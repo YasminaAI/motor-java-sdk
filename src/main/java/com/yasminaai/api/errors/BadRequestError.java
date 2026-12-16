@@ -4,20 +4,21 @@
 package com.yasminaai.api.errors;
 
 import com.yasminaai.api.core.YasminaaiApiApiException;
+import com.yasminaai.api.types.BadRequestErrorBody;
 import okhttp3.Response;
 
 public final class BadRequestError extends YasminaaiApiApiException {
     /**
      * The body of the response that triggered the exception.
      */
-    private final Object body;
+    private final BadRequestErrorBody body;
 
-    public BadRequestError(Object body) {
+    public BadRequestError(BadRequestErrorBody body) {
         super("BadRequestError", 400, body);
         this.body = body;
     }
 
-    public BadRequestError(Object body, Response rawResponse) {
+    public BadRequestError(BadRequestErrorBody body, Response rawResponse) {
         super("BadRequestError", 400, body, rawResponse);
         this.body = body;
     }
@@ -26,7 +27,7 @@ public final class BadRequestError extends YasminaaiApiApiException {
      * @return the body
      */
     @java.lang.Override
-    public Object body() {
+    public BadRequestErrorBody body() {
         return this.body;
     }
 }
